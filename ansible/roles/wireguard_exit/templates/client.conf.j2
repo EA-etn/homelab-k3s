@@ -4,6 +4,8 @@
 #   sudo wg-quick down {{ wireguard_exit_client_interface }}   # volver a la conexión normal
 [Interface]
 Address = {{ wireguard_exit_ip }}/32
+# Lo marcado con esto no entra en el túnel: los paquetes de la VPN del homelab (wg0 lleva la misma marca)
+FwMark = {{ wireguard_exit_fwmark }}
 PostUp = wg set %i private-key /etc/wireguard/{{ wireguard_exit_client_interface }}.key
 {% if wireguard_exit_has_resolvconf %}
 DNS = {{ wireguard_exit_dns }}

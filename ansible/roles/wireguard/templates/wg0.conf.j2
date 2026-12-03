@@ -3,6 +3,11 @@
 [Interface]
 Address = {{ wireguard_ip }}/{{ wireguard_network | split('/') | last }}
 PostUp = wg set %i private-key /etc/wireguard/private.key
+{% if inventory_hostname in groups['wireguard_exit'] and inventory_hostname != wireguard_hub %}
+# Sin esta marca, con la salida por EE. UU. encendida, wg0 viajaría dentro de ella y el hub perdería
+# la dirección real de este equipo (nadie llegaría a él por la VPN)
+FwMark = {{ wireguard_exit_fwmark }}
+{% endif %}
 {% if inventory_hostname == wireguard_hub %}
 ListenPort = {{ wireguard_port }}
 {% for host in groups['wireguard'] if host != wireguard_hub %}
