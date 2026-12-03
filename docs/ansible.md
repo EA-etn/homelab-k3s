@@ -155,6 +155,22 @@ ssh antonio@107.175.134.57 sudo reboot
 
 Lo que se ha instalado queda en `/var/log/unattended-upgrades/unattended-upgrades.log`.
 
+**Horario**, en la hora de casa (`America/La_Paz`, sin importar la zona horaria de la VPS), con hasta
+15 min de margen aleatorio. Las VPS van **escalonadas**: primero el worker, una hora después el hub.
+Si un parche rompe algo, se ve en `vps-lab` (demo-api sigue en la Pi) antes de llegar a la VPN:
+
+| VPS | Lista de paquetes (`apt-daily.timer`) | Parches (`apt-daily-upgrade.timer`) |
+|---|---|---|
+| `vps-lab` (worker) | 04:00 | **04:30** |
+| `vps-estable` (hub) | 05:00 | **05:30** |
+
+Se cambia en `roles/security_updates/defaults/main.yml` (el de `vps-estable`, en su `host_vars`). Ansible lo pone con un *drop-in* de systemd
+(`/etc/systemd/system/apt-daily*.timer.d/override.conf`), sin tocar los archivos de Ubuntu. Para verlo:
+
+```bash
+ssh antonio@107.175.134.57 systemctl list-timers 'apt-daily*'
+```
+
 ## Problemas conocidos
 
 | Síntoma | Causa | Solución |
