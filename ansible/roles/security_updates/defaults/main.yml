@@ -3,6 +3,7 @@
 security_updates_auto_reboot: false
 # Horario de apt, en la hora de casa (así no depende de la zona horaria de cada VPS). Ubuntu lo trae
 # repartido a lo largo del día; aquí va a horas muertas: primero la lista, luego los parches.
+# vps-estable (el hub) lo cambia en host_vars para ir una hora después que vps-lab.
 security_updates_timezone: America/La_Paz
 security_updates_list_time: "04:00"
 security_updates_upgrade_time: "04:30"

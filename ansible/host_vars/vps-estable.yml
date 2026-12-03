@@ -9,3 +9,8 @@ wireguard_endpoint: 107.175.134.57
 firewall_extra_rules:
   - "{{ wireguard_port }}/udp"
   - "{{ wireguard_exit_port }}/udp"
+
+# Parches una hora después que vps-lab (que usa el horario por defecto, 04:00 y 04:30): si un parche
+# rompe algo, se ve primero en el worker, y no a la vez en el hub del que depende la VPN
+security_updates_list_time: "05:00"
+security_updates_upgrade_time: "05:30"
