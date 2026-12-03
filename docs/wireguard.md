@@ -159,16 +159,23 @@ sudo wg-quick down eeuu    # volver a la conexión normal
 
 O desde el icono de red de Kubuntu (NetworkManager entiende WireGuard). Se importa una vez; a partir
 de ahí, `eeuu` sale en la lista de conexiones con su botón de conectar, sin `sudo`. Usa un método u
-otro, no los dos a la vez:
+otro, no los dos a la vez: importarla con `wg-quick` encendido crea una entrada duplicada.
+
+`eeuu.conf` no lleva la clave privada (la carga `PostUp` desde `eeuu.key`), y NetworkManager no
+ejecuta `PostUp`. Por eso se importa una copia temporal con la clave dentro, que se borra al
+momento con `shred`; la clave no sale en pantalla:
 
 ```bash
 sudo wg-quick down eeuu   # si estaba encendida con wg-quick
-sudo nmcli connection import type wireguard file /etc/wireguard/eeuu.conf
-nmcli connection modify eeuu connection.autoconnect no
+sudo sh -c 'umask 077; sed -e "/^PostUp/d" -e "/^\[Interface\]/a PrivateKey = $(cat /etc/wireguard/eeuu.key)" /etc/wireguard/eeuu.conf > /root/eeuu.conf && nmcli connection import type wireguard file /root/eeuu.conf; shred -u /root/eeuu.conf'
+sudo nmcli connection modify eeuu connection.autoconnect no
 ```
 
 La copia de NetworkManager no sigue al archivo: si Ansible cambia `eeuu.conf` (claves nuevas,
-`AllowedIPs`…), se borra con `nmcli connection delete eeuu` y se vuelve a importar.
+`AllowedIPs`…), se borra con `sudo nmcli connection delete eeuu` y se vuelve a importar igual.
+
+`wg0` también aparece en el panel, pero la arranca systemd (`wg-quick@wg0`), no NetworkManager. Si se
+pulsa *Disconnect* por error, se recupera con `sudo systemctl restart wg-quick@wg0`.
 
 Móvil: instalar la app **WireGuard**, entrar por SSH al hub y mostrar el QR (solo lo lee root; la
 configuración lleva la clave privada del móvil, así que no se copia a ningún sitio):
