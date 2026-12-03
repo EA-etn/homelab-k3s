@@ -1,0 +1,5 @@
+// Gestionado por Ansible (homelab-k3s/ansible/roles/security_updates). No editar a mano.
+// Cada día: actualizar la lista de paquetes e instalar los parches de seguridad.
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";

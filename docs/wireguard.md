@@ -138,7 +138,7 @@ va cifrado hasta el hub) o para webs que solo funcionan desde allí.
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | `wg1` (10.20.0.1, puerto 51821/udp) | `vps-estable` | Recibe el túnel y reenvía a internet con NAT (`MASQUERADE`) |
-| `eeuu` (10.20.0.2) | Portátil | Todo el tráfico (`0.0.0.0/0`) y el DNS (1.1.1.1) por el túnel. **No arranca solo** |
+| `eeuu` (10.20.0.2) | Portátil | Todo el tráfico (`0.0.0.0/0, ::/0`) y el DNS (1.1.1.1) por el túnel. **No arranca solo** |
 | `movil` (10.20.0.10) | Móvil, app de WireGuard | Configuración generada en el hub, para escanear como QR |
 
 La VPN del homelab (`wg0`) sigue funcionando igual con la salida encendida o apagada.
@@ -153,6 +153,19 @@ curl -s ipinfo.io/country  # US
 sudo wg-quick down eeuu    # volver a la conexión normal
 ```
 
+O desde el icono de red de Kubuntu (NetworkManager entiende WireGuard). Se importa una vez; a partir
+de ahí, `eeuu` sale en la lista de conexiones con su botón de conectar, sin `sudo`. Usa un método u
+otro, no los dos a la vez:
+
+```bash
+sudo wg-quick down eeuu   # si estaba encendida con wg-quick
+sudo nmcli connection import type wireguard file /etc/wireguard/eeuu.conf
+nmcli connection modify eeuu connection.autoconnect no
+```
+
+La copia de NetworkManager no sigue al archivo: si Ansible cambia `eeuu.conf` (claves nuevas,
+`AllowedIPs`…), se borra con `nmcli connection delete eeuu` y se vuelve a importar.
+
 Móvil: instalar la app **WireGuard**, entrar por SSH al hub y mostrar el QR (solo lo lee root; la
 configuración lleva la clave privada del móvil, así que no se copia a ningún sitio):
 
@@ -163,6 +176,22 @@ sudo qrencode -t ansiutf8 -r /etc/wireguard/clientes/movil.conf
 
 En la app: **+** → **Escanear desde código QR**. Para añadir otro dispositivo, se suma a
 `wireguard_exit_devices` (`roles/wireguard_exit/defaults/main.yml`) con una IP nueva.
+
+### IPv6: que no se salte el túnel
+
+El hub solo tiene IPv4. Si el túnel llevara solo `0.0.0.0/0` y la red del momento diera IPv6 (una
+operadora móvil, la Wi-Fi de un hotel), las webs con IPv6 (Google, YouTube, Facebook…) irían **por
+fuera del túnel** y verían el país real. Por eso `AllowedIPs` lleva también `::/0`: el IPv6 entra al
+túnel, el hub lo descarta y las webs usan IPv4, que sí sale por EE. UU.
+
+Comprobarlo con la salida encendida:
+
+```bash
+curl -s -6 --max-time 5 https://ifconfig.co/country || echo "sin IPv6: no hay fuga"
+```
+
+En el móvil, abrir **test-ipv6.com**: debe decir que no hay IPv6. Tras cambiar `AllowedIPs`, el móvil
+necesita escanear el QR de nuevo.
 
 ### Lo que conviene saber
 
