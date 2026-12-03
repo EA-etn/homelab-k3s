@@ -155,6 +155,21 @@ ssh antonio@107.175.134.57 sudo reboot
 
 Lo que se ha instalado queda en `/var/log/unattended-upgrades/unattended-upgrades.log`.
 
+**Horario**, en la hora de casa (`America/La_Paz`, sin importar la zona horaria de la VPS), con hasta
+15 min de margen aleatorio:
+
+| Temporizador | Qué hace | Hora |
+|---|---|---|
+| `apt-daily.timer` | Actualiza la lista de paquetes | 04:00 |
+| `apt-daily-upgrade.timer` | Instala los parches de seguridad | 04:30 |
+
+Se cambia en `roles/security_updates/defaults/main.yml`. Ansible lo pone con un *drop-in* de systemd
+(`/etc/systemd/system/apt-daily*.timer.d/override.conf`), sin tocar los archivos de Ubuntu. Para verlo:
+
+```bash
+ssh antonio@107.175.134.57 systemctl list-timers 'apt-daily*'
+```
+
 ## Problemas conocidos
 
 | Síntoma | Causa | Solución |

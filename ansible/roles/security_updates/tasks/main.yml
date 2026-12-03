@@ -28,6 +28,33 @@
     group: root
     mode: "0644"
 
+# Horario a horas muertas: un "drop-in" de systemd que sobrescribe solo la hora de cada temporizador,
+# sin tocar los archivos de Ubuntu (una actualización del paquete no lo deshace)
+- name: Crear las carpetas del horario propio
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ item }}.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - apt-daily.timer
+    - apt-daily-upgrade.timer
+
+- name: Poner la lista y los parches de madrugada
+  ansible.builtin.template:
+    src: timer-override.conf.j2
+    dest: "/etc/systemd/system/{{ item.timer }}.d/override.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { timer: apt-daily.timer, time: "{{ security_updates_list_time }}" }
+    - { timer: apt-daily-upgrade.timer, time: "{{ security_updates_upgrade_time }}" }
+  loop_control:
+    label: "{{ item.timer }} → {{ item.time }}"
+  notify: Aplicar el nuevo horario de apt
+
 # Los temporizadores de systemd que lanzan apt cada día (vienen activados en Ubuntu, por si acaso)
 - name: Activar los temporizadores de apt
   ansible.builtin.systemd_service:

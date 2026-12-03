@@ -1,3 +1,10 @@
 # Reinicio automático tras un parche que lo pida (el kernel, sobre todo). Desactivado: reiniciar
 # vps-estable corta la VPN y reiniciar vps-lab mueve los pods. Se reinicia a mano (ver docs/ansible.md).
 security_updates_auto_reboot: false
+# Horario de apt, en la hora de casa (así no depende de la zona horaria de cada VPS). Ubuntu lo trae
+# repartido a lo largo del día; aquí va a horas muertas: primero la lista, luego los parches.
+security_updates_timezone: America/La_Paz
+security_updates_list_time: "04:00"
+security_updates_upgrade_time: "04:30"
+# Margen aleatorio sobre esa hora (Ubuntu usa hasta 12 h en la lista): que no empiece siempre al segundo
+security_updates_random_delay: 15m

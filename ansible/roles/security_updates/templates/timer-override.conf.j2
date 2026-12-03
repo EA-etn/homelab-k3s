@@ -1,0 +1,6 @@
+# Gestionado por Ansible (homelab-k3s/ansible/roles/security_updates). No editar a mano.
+# La primera línea vacía borra el horario de Ubuntu; la segunda pone el nuestro.
+[Timer]
+OnCalendar=
+OnCalendar=*-*-* {{ item.time }} {{ security_updates_timezone }}
+RandomizedDelaySec={{ security_updates_random_delay }}
