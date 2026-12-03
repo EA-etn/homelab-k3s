@@ -27,3 +27,7 @@ wireguard_hub: vps-estable
 wireguard_exit_network: 10.20.0.0/24
 wireguard_exit_hub_ip: 10.20.0.1
 wireguard_exit_port: 51821
+# Marca de los paquetes cifrados de wg0 en los equipos que también usan la salida. La salida manda
+# todo por su túnel salvo lo que lleva esta marca: así wg0 sigue yendo directo al hub y las dos VPN
+# funcionan a la vez. Es también la tabla de rutas de la salida (wg-quick usa la marca como tabla).
+wireguard_exit_fwmark: 51820
