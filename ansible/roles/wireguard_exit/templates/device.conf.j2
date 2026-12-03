@@ -8,5 +8,7 @@ DNS = {{ wireguard_exit_dns }}
 [Peer]
 PublicKey = {{ wireguard_exit_hub_public_key }}
 Endpoint = {{ wireguard_endpoint }}:{{ wireguard_exit_port }}
-AllowedIPs = 0.0.0.0/0
+# ::/0 también: si la red da IPv6, ese tráfico entra al túnel y el hub (sin IPv6) lo descarta.
+# Sin esto, las webs con IPv6 (Google, YouTube…) se saltarían el túnel y te verían en casa.
+AllowedIPs = 0.0.0.0/0, ::/0
 PersistentKeepalive = 25

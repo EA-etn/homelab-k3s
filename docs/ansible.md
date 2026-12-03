@@ -10,6 +10,7 @@ homelab se puede **reconstruir desde cero** con un comando, o **comprobar** que 
 | Ubuntu en la Pi, las VPS y el PC | A mano (grabar la imagen y activar SSH): es lo único que no se automatiza |
 | Paquetes, cgroups de la Pi, tapa del portátil | Ansible · rol `common` |
 | Firewall de las VPS | Ansible · rol `firewall` ([wireguard.md](wireguard.md)) |
+| Parches de seguridad automáticos en las VPS | Ansible · rol `security_updates` ([abajo](#parches-de-seguridad-automáticos)) |
 | Red privada WireGuard entre la Pi, las VPS y el PC | Ansible · rol `wireguard` ([wireguard.md](wireguard.md)) |
 | k3s: servidor en la Pi y agente en `vps-lab`, por la VPN | Ansible · roles `k3s_server` y `k3s_agent` |
 | Secrets del clúster (Telegram, healthchecks.io, Grafana) | Ansible · rol `cluster_secrets`, desde el vault cifrado |
@@ -22,6 +23,7 @@ homelab se puede **reconstruir desde cero** con un comando, o **comprobar** que 
 site.yml
  1. common          → todas las máquinas
     firewall        → las VPS
+    security_updates → las VPS
     wireguard       → la Pi, las VPS y el PC
  2. k3s_server      → la Pi
  3. k3s_agent       → vps-lab
@@ -135,6 +137,23 @@ ansible-playbook site.yml --ask-become-pass --ask-vault-pass
 ```
 
 Sobre el clúster actual, lo normal es que casi todo salga `ok` (ya estaba bien) y nada `changed`.
+
+## Parches de seguridad automáticos
+
+Las VPS tienen IP pública, así que llevan **unattended-upgrades** (rol `security_updates`): cada día
+apt instala solo los parches del repositorio de seguridad de Ubuntu y borra los kernels viejos. k3s
+no entra: se actualiza con su instalador, cambiando la versión en `group_vars`.
+
+**No reinician solas** (`security_updates_auto_reboot: false`): reiniciar `vps-estable` corta la VPN
+y reiniciar `vps-lab` saca sus pods del nodo. Cuando un parche (casi siempre el kernel) pide reinicio,
+se hace a mano, en un momento tranquilo:
+
+```bash
+ssh antonio@107.175.134.57 cat /var/run/reboot-required.pkgs   # qué paquetes lo piden (si no existe, no hace falta)
+ssh antonio@107.175.134.57 sudo reboot
+```
+
+Lo que se ha instalado queda en `/var/log/unattended-upgrades/unattended-upgrades.log`.
 
 ## Problemas conocidos
 

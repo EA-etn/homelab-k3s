@@ -1,0 +1,5 @@
+// Gestionado por Ansible (homelab-k3s/ansible/roles/security_updates). No editar a mano.
+// Se suma a 50unattended-upgrades de Ubuntu, que ya limita los orígenes a los parches de seguridad.
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Automatic-Reboot "{{ security_updates_auto_reboot | string | lower }}";

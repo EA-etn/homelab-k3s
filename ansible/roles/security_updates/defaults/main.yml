@@ -1,0 +1,3 @@
+# Reinicio automático tras un parche que lo pida (el kernel, sobre todo). Desactivado: reiniciar
+# vps-estable corta la VPN y reiniciar vps-lab mueve los pods. Se reinicia a mano (ver docs/ansible.md).
+security_updates_auto_reboot: false
