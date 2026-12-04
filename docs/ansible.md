@@ -10,6 +10,7 @@ homelab se puede **reconstruir desde cero** con un comando, o **comprobar** que 
 | Ubuntu en la Pi, las VPS y el PC | A mano (grabar la imagen y activar SSH): es lo único que no se automatiza |
 | Paquetes, cgroups de la Pi, tapa del portátil | Ansible · rol `common` |
 | Firewall de las VPS | Ansible · rol `firewall` ([wireguard.md](wireguard.md)) |
+| SSH solo con llave y fail2ban en las VPS | Ansible · rol `hardening` ([abajo](#ssh-y-fail2ban)) |
 | Parches de seguridad automáticos en las VPS | Ansible · rol `security_updates` ([abajo](#parches-de-seguridad-automáticos)) |
 | Red privada WireGuard entre la Pi, las VPS y el PC | Ansible · rol `wireguard` ([wireguard.md](wireguard.md)) |
 | k3s: servidor en la Pi y agente en `vps-lab`, por la VPN | Ansible · roles `k3s_server` y `k3s_agent` |
@@ -23,6 +24,7 @@ homelab se puede **reconstruir desde cero** con un comando, o **comprobar** que 
 site.yml
  1. common          → todas las máquinas
     firewall        → las VPS
+    hardening       → las VPS
     security_updates → las VPS
     wireguard       → la Pi, las VPS y el PC
  2. k3s_server      → la Pi
@@ -137,6 +139,29 @@ ansible-playbook site.yml --ask-become-pass --ask-vault-pass
 ```
 
 Sobre el clúster actual, lo normal es que casi todo salga `ok` (ya estaba bien) y nada `changed`.
+
+## SSH y fail2ban
+
+Las VPS reciben intentos de entrada sin parar (al pasar a código: 138 fallos y 8 IPs bloqueadas en
+`vps-estable`, 297 y 33 en `vps-lab`). El rol `hardening` deja igual en todas:
+
+| Qué | Cómo |
+|---|---|
+| SSH solo con llave, sin root, 3 intentos por conexión, sin X11 | `/etc/ssh/sshd_config.d/00-homelab.conf`, validado con `sshd -t` antes de escribirlo |
+| Sin archivos que lo contradigan | Borra `99-ctrl.conf`, que deja el panel de RackNerd con `PermitRootLogin yes` y `PasswordAuthentication yes` |
+| fail2ban: 3 fallos en 10 min → 1 h de bloqueo, que se dobla cada vez que la IP vuelve (máx. 1 semana) | `/etc/fail2ban/jail.d/homelab.local`. Nunca bloquea las redes WireGuard |
+| Comprobación | Al final lee la configuración **en vigor** (`sshd -T`) y falla si SSH acepta contraseñas o root |
+
+`sshd` aplica la **primera** vez que ve cada opción, y los archivos de `sshd_config.d/` se leen por
+orden alfabético: por eso el del homelab empieza por `00`. Antes estaba hecho a mano; `99-ctrl.conf`
+no hacía daño solo porque el archivo manual iba antes. Si alguien lo borraba, root volvía a poder
+entrar con contraseña.
+
+Ver qué bloquea fail2ban:
+
+```bash
+ssh -t antonio@107.175.134.57 sudo fail2ban-client status sshd
+```
 
 ## Parches de seguridad automáticos
 

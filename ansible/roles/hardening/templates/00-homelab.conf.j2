@@ -1,0 +1,9 @@
+# Gestionado por Ansible (homelab-k3s/ansible/roles/hardening). No editar a mano.
+# sshd aplica la PRIMERA vez que ve cada opción: por eso este archivo empieza por 00 y gana a
+# 50-cloud-init.conf y a cualquier otro que venga con la imagen de la VPS.
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+MaxAuthTries {{ hardening_ssh_max_auth_tries }}
+X11Forwarding no

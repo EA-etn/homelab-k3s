@@ -1,0 +1,14 @@
+# Gestionado por Ansible (homelab-k3s/ansible/roles/hardening). No editar a mano.
+# Se suma a defaults-debian.conf de Ubuntu, que ya activa la cárcel sshd leyendo el journal.
+[DEFAULT]
+maxretry = {{ hardening_fail2ban_maxretry }}
+findtime = {{ hardening_fail2ban_findtime }}
+bantime = {{ hardening_fail2ban_bantime }}
+# Cada vez que una IP vuelve a caer, el bloqueo dura el doble (hasta el máximo)
+bantime.increment = true
+bantime.maxtime = {{ hardening_fail2ban_maxtime }}
+ignoreip = {{ hardening_fail2ban_ignoreip | join(' ') }}
+
+[sshd]
+enabled = true
+backend = systemd

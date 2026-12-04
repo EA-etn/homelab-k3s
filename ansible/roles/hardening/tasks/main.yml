@@ -1,0 +1,79 @@
+# Endurecimiento de las VPS (tienen IP pública): SSH solo con llave y fail2ban para cortar a quien
+# insiste. Antes estaba hecho a mano; aquí queda como código, igual en todas las VPS.
+#
+# Cuidado con SSH: un error en su configuración podría dejar a Ansible (y a ti) fuera. Por eso cada
+# archivo se valida con "sshd -t" antes de escribirlo, sshd se recarga (las conexiones abiertas
+# siguen) y al final se comprueba la configuración que está en vigor de verdad.
+
+- name: Instalar fail2ban
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  register: hardening_apt
+
+# --- SSH ------------------------------------------------------------------------------------------
+
+- name: SSH solo con llave y sin root (00-homelab.conf, gana a los demás)
+  ansible.builtin.template:
+    src: 00-homelab.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-homelab.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Recargar SSH
+
+- name: Borrar los archivos de SSH que lo contradicen
+  ansible.builtin.file:
+    path: "/etc/ssh/sshd_config.d/{{ item }}"
+    state: absent
+  loop: "{{ hardening_ssh_remove }}"
+  notify: Recargar SSH
+
+# --- fail2ban -------------------------------------------------------------------------------------
+
+- name: Reglas de fail2ban
+  ansible.builtin.template:
+    src: homelab.local.j2
+    dest: /etc/fail2ban/jail.d/homelab.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reiniciar fail2ban
+
+- name: Arrancar fail2ban, también en cada arranque
+  ansible.builtin.systemd_service:
+    name: fail2ban
+    state: started
+    enabled: true
+  when: not (ansible_check_mode and hardening_apt is changed)
+
+- name: Aplicar los cambios pendientes antes de comprobar
+  ansible.builtin.meta: flush_handlers
+
+# --- Comprobación ---------------------------------------------------------------------------------
+
+# Lo que importa es la configuración en vigor, no la de un archivo: si algo (cloud-init, el panel
+# del proveedor) volviera a activar las contraseñas o root, esto falla y avisa
+- name: Leer la configuración de SSH en vigor
+  ansible.builtin.command: sshd -T
+  register: hardening_sshd
+  changed_when: false
+  check_mode: false
+
+- name: Comprobar que SSH solo acepta llaves y que root no entra
+  ansible.builtin.assert:
+    that:
+      - "'passwordauthentication no' in hardening_sshd.stdout_lines"
+      - "'kbdinteractiveauthentication no' in hardening_sshd.stdout_lines"
+      - "'permitrootlogin no' in hardening_sshd.stdout_lines"
+    fail_msg: SSH acepta contraseñas o deja entrar a root. Revisa /etc/ssh/sshd_config.d/
+    quiet: true
+  when: not ansible_check_mode
+
+- name: Comprobar que la cárcel de SSH de fail2ban está activa
+  ansible.builtin.command: fail2ban-client status sshd
+  changed_when: false
+  when: not ansible_check_mode
