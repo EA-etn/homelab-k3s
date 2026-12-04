@@ -14,11 +14,12 @@
   roles:
     - common
 
-- name: 1b. Firewall y parches de seguridad automáticos en las VPS (tienen IP pública)
+- name: 1b. Firewall, SSH con fail2ban y parches de seguridad en las VPS (tienen IP pública)
   hosts: vps
   become: true
   roles:
     - firewall
+    - hardening
     - security_updates
 
 - name: 1c. Red privada WireGuard entre la Pi, las VPS y el PC

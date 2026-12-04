@@ -1,0 +1,21 @@
+# SSH: solo con llave, sin root, pocos intentos por conexión y sin ventanas gráficas remotas
+hardening_ssh_max_auth_tries: 3
+
+# Archivos de sshd_config.d que se borran porque contradicen lo de arriba:
+# - 99-ctrl.conf: lo deja el panel de RackNerd al crear la VPS (PermitRootLogin yes, PasswordAuthentication yes)
+# - 00-seguridad.conf: la configuración que se hizo a mano; la sustituye 00-homelab.conf
+hardening_ssh_remove:
+  - 99-ctrl.conf
+  - 00-seguridad.conf
+
+# fail2ban: tras 3 fallos en 10 min, 1 h de bloqueo, que se dobla cada vez que la IP vuelve (máx. 1 semana)
+hardening_fail2ban_maxretry: 3
+hardening_fail2ban_findtime: 10m
+hardening_fail2ban_bantime: 1h
+hardening_fail2ban_maxtime: 1w
+# Nunca se bloquea a las redes WireGuard (la VPN del homelab y la salida por EE. UU.)
+hardening_fail2ban_ignoreip:
+  - 127.0.0.1/8
+  - ::1
+  - "{{ wireguard_network }}"
+  - "{{ wireguard_exit_network }}"
