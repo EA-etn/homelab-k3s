@@ -135,6 +135,8 @@ Un **segundo túnel**, aparte de la VPN del homelab, para que el portátil o el 
 IP pública de `vps-estable` (Ashburn), como si estuvieran en EE. UU. Útil en Wi-Fi públicas (todo
 va cifrado hasta el hub) o para webs que solo funcionan desde allí.
 
+<img src="diagrams/es/03-salida-eeuu.svg" alt="Salida por EE. UU.: el portátil (wg0 y eeuu a la vez) y el móvil se conectan a vps-estable; wg0 va directo al puerto 51820, la salida entra por wg1 (51821/udp) y sale a internet con NAT y la IP de Ashburn; el IPv6 se descarta en el hub" width="100%">
+
 | Pieza | Dónde | Qué hace |
 |---|---|---|
 | `wg1` (10.20.0.1, puerto 51821/udp) | `vps-estable` | Recibe el túnel y reenvía a internet con NAT (`MASQUERADE`) |

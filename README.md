@@ -48,7 +48,7 @@ The laptop slept and moved around: when it went, half the app and all the monito
 | | |
 |---|---|
 | ☸️ **Hybrid cluster** | k3s control plane on a Raspberry Pi 4 at home (arm64, boots from SSD) + worker on a cloud VPS (amd64). The same multi-arch image runs on both |
-| 🔒 **Private network** | WireGuard between home and cloud, managed by Ansible: each machine generates its own private key, which never leaves it. `ufw` on the VPS, and Grafana answers only the VPN (`403` from the internet) |
+| 🔒 **Private network** | WireGuard between home and cloud, managed by Ansible: each machine generates its own private key, which never leaves it. `ufw` on the VPS, and Grafana answers only the VPN (`403` from the internet). The hub is also a US exit VPN for the laptop and the phone, with no IPv6 leaks ([diagram](docs/diagrams/en/03-salida-eeuu.svg)) |
 | 🔄 **GitOps** | App of Apps: one `kubectl apply`, everything else comes from `apps/`. Self-heal and prune on |
 | 🎯 **SLOs** | 99.5 % availability and 99 % of requests under 100 ms, with an error budget and multi-window burn-rate alerts ([docs/slo.md](docs/slo.md)) |
 | 🚨 **Incident response** | Alerts reach Telegram with a link to the [runbook](docs/runbooks/README.md) for that alert. A [dead man's switch](docs/alerting.md#dead-mans-switch) outside the house warns if alerting itself goes down |

@@ -61,7 +61,7 @@
 
 <!-- Nube -->
 <div class="zone" style="--c:var(--app);left:520px;top:160px;width:640px;height:510px"><div class="zl">NUBE · VPS ASHBURN</div></div>
-<div class="box" id="hub" style="left:546px;top:250px;width:272px;height:280px">
+<div class="box" id="hub" style="left:560px;top:250px;width:258px;height:280px">
   <div class="nh"><div class="ic" style="--c:var(--ok)"><i data-icon="shield-check"></i></div>
     <div><div class="nn">vps-estable</div><div class="ns">fuera del clúster</div></div></div>
   <div class="ip" style="top:auto;bottom:18px;right:auto;left:20px">10.10.0.1</div>
@@ -79,7 +79,7 @@
 <div class="ext" id="gh" style="--c:var(--infra);left:880px;top:40px;width:256px">
   <div class="ic" style="--c:var(--infra)"><i data-icon="github"></i></div><div><div class="en">GitHub</div><div class="es">fuente de verdad</div></div></div>
 <div class="ext" id="web" style="--c:var(--ext);left:546px;top:722px;width:250px">
-  <div class="ic" style="--c:var(--ext)"><i data-icon="globe"></i></div><div><div class="en">Internet</div><div class="es">ufw: solo 80/443 y SSH</div></div></div>
+  <div class="ic" style="--c:var(--ext)"><i data-icon="globe"></i></div><div><div class="en">Internet</div><div class="es">firewall: solo lo necesario</div></div></div>
 <div class="ext" id="tg" style="--c:var(--ext);left:808px;top:722px;width:164px">
   <div class="ic" style="--c:var(--ext)"><i data-icon="send"></i></div><div class="en">Telegram</div></div>
 <div class="ext" id="hc" style="--c:var(--ext);left:986px;top:722px;width:196px">
@@ -89,13 +89,13 @@
 document.body.dataset.dot = '6';
 const OK = '#4ade80', EXT = '#60a5fa', MON = '#fb923c', VIO = '#a78bfa', BAD = '#f87171';
 // Túneles WireGuard: los tres se conectan al hub
-wire('pi:right', 'hub:left@0.1893', { color: OK, width: 4, arrow: false, label: 'WireGuard', labelColor: OK });
+wire('pi:right', 'hub:left@0.1893', { color: OK, width: 4, arrow: false, label: 'WireGuard · k3s', labelColor: OK });
 wire('laptop:right', 'hub:left@0.9', { color: OK, width: 4, arrow: false });
 wire('lab:left@0.2478', 'hub:right@0.1893', { color: OK, width: 4, arrow: false });
 // GitOps
 wire('gh:bottom', 'lab:top', { color: VIO, width: 3, label: 'ArgoCD lee Git', labelColor: VIO });
 // Internet: demo-api sí, Grafana no
-wire('web:top', 'lab:left@0.86', { color: EXT, width: 3, label: 'demo-api · Grafana: 403', labelColor: EXT });
+wire('web:top', 'lab:left@0.86', { color: EXT, width: 3, label: 'demo-api ✓ · Grafana ✗', labelColor: EXT });
 // Avisos
 wire('lab:bottom@0.25', 'tg:top', { color: MON, width: 3, label: 'alertas', labelColor: MON });
 wire('lab:bottom@0.78', 'hc:top', { color: MON, width: 3, dashed: true, label: 'latido', labelColor: MON });

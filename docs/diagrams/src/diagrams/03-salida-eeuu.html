@@ -1,0 +1,112 @@
+<!-- size: 1200x820 -->
+<!-- theme: video -->
+<!-- Salida a internet por EE. UU. (rol wireguard_exit), con el estilo de 02-hybrid -->
+<style>
+  :root { --panel: rgba(20, 27, 45, .92); --edge: #2c3650; --muted: #9aa6bd;
+    --app: #2dd4bf; --ok: #4ade80; --bad: #f87171; --ext: #60a5fa; --warn: #fb923c; }
+  body { background: linear-gradient(160deg, #0a0f1f 0%, #0e1630 55%, #121a35 100%); }
+  .hd { position: absolute; left: 48px; top: 34px; display: flex; align-items: center; gap: 16px; }
+  .tag { height: 32px; padding: 0 15px; border-radius: 16px; border: 2px solid var(--app); color: var(--app);
+    background: rgba(45, 212, 191, .08); display: flex; align-items: center; font: 700 14px Inter; letter-spacing: .1em; }
+  .hd h1 { font: 800 30px "Inter Display"; letter-spacing: -.01em; }
+  .lead { position: absolute; left: 48px; top: 88px; width: 860px; font: 500 17px/1.45 Inter; color: var(--muted); }
+
+  .zone { position: absolute; border: 2px dashed var(--c); border-radius: 20px; background: color-mix(in srgb, var(--c) 5%, transparent); }
+  .zone .zl { position: absolute; left: 20px; top: -15px; height: 28px; padding: 0 12px; border-radius: 14px; background: #0e1630;
+    border: 2px solid var(--c); color: var(--c); font: 600 13px "JetBrains Mono"; letter-spacing: .08em; display: flex; align-items: center; }
+
+  .box { position: absolute; border: 2px solid var(--edge); border-radius: 16px; background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  .nh { display: flex; align-items: center; gap: 14px; }
+  .ic { flex: none; width: 50px; height: 50px; border-radius: 13px; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--c) 18%, #141b2d); color: var(--c); }
+  .ic svg { width: 26px; height: 26px; }
+  .nn { font: 800 25px "Inter Display"; line-height: 1.1; }
+  .ns { font: 500 16px Inter; color: var(--muted); margin-top: 3px; }
+  .ip { position: absolute; right: 18px; top: 18px; font: 600 14px "JetBrains Mono"; color: var(--ext);
+    border: 1.5px solid color-mix(in srgb, var(--ext) 45%, transparent); background: rgba(96, 165, 250, .08); border-radius: 8px; padding: 3px 8px; }
+  .chips { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .chip { height: 44px; border-radius: 11px; border: 2px solid var(--c); color: var(--c); background: rgba(8, 11, 22, .95);
+    display: flex; align-items: center; justify-content: center; font: 700 18px Inter; }
+  .note { font: 500 15px/1.4 Inter; color: var(--muted); margin-top: 14px; }
+
+  .ext { position: absolute; height: 72px; border: 2px solid var(--c); border-radius: 14px; background: var(--panel);
+    display: flex; align-items: center; gap: 12px; padding: 0 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  .ext .ic { width: 40px; height: 40px; border-radius: 10px; }
+  .ext .ic svg { width: 22px; height: 22px; }
+  .en { font: 700 18px Inter; white-space: nowrap; }
+  .es { font: 500 13.5px Inter; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+
+  .fact { position: absolute; top: 690px; width: 352px; height: 96px; border: 2px solid var(--edge); border-radius: 14px;
+    background: var(--panel); padding: 14px 16px; display: flex; gap: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  .fact .ic { width: 38px; height: 38px; border-radius: 10px; }
+  .fact .ic svg { width: 20px; height: 20px; }
+  .ft { font: 700 16px Inter; color: var(--c); }
+  .fd { font: 500 13.5px/1.4 Inter; color: var(--muted); margin-top: 3px; }
+
+  .wl { font: 700 14px Inter; background: rgba(8, 11, 22, .96); border: 2px solid var(--edge); border-radius: 8px; padding: 3px 10px; }
+</style>
+
+<div class="hd"><div class="tag">HOMELAB-K3S</div><h1>Salir a internet como si estuviera en EE. UU.</h1></div>
+<div class="lead">Un segundo túnel, aparte de la VPN del homelab. Las webs ven la IP del hub en Ashburn, no la de casa. Se enciende solo cuando hace falta.</div>
+
+<!-- Equipos -->
+<div class="zone" style="--c:var(--ext);left:40px;top:160px;width:400px;height:490px"><div class="zl">MIS EQUIPOS</div></div>
+<div class="box" id="laptop" style="left:64px;top:190px;width:352px;height:252px">
+  <div class="nh"><div class="ic" style="--c:var(--ext)"><i data-icon="laptop"></i></div>
+    <div><div class="nn">nexcore</div><div class="ns">portátil · Kubuntu</div></div></div>
+  <div class="ip">10.20.0.2</div>
+  <div class="chips"><div class="chip" id="lwg0" style="--c:var(--ok)">wg0 · VPN del homelab</div>
+    <div class="chip" id="leeuu" style="--c:var(--ext)">eeuu · salida</div></div>
+  <div class="note">Botón en el panel de red de KDE</div>
+</div>
+<div class="box" id="movil" style="left:64px;top:472px;width:352px;height:154px">
+  <div class="nh"><div class="ic" style="--c:var(--ext)"><i data-icon="smartphone"></i></div>
+    <div><div class="nn">móvil</div><div class="ns">Android · app WireGuard</div></div></div>
+  <div class="ip">10.20.0.10</div>
+  <div class="chips"><div class="chip" id="meeuu" style="--c:var(--ext)">salida · configurada por QR</div></div>
+</div>
+
+<!-- Hub -->
+<div class="zone" style="--c:var(--app);left:520px;top:160px;width:340px;height:490px"><div class="zl">VPS ASHBURN</div></div>
+<div class="box" id="hub" style="left:546px;top:190px;width:288px;height:436px">
+  <div class="nh"><div class="ic" style="--c:var(--ok)"><i data-icon="shield-check"></i></div>
+    <div><div class="nn">vps-estable</div><div class="ns">hub · fuera del clúster</div></div></div>
+  <div class="chips">
+    <div class="chip" id="hwg0" style="--c:var(--ok)">wg0 · 51820/udp</div>
+    <div class="chip" id="hwg1" style="--c:var(--ext)">wg1 · 51821/udp</div>
+    <div class="chip" id="hnat" style="--c:var(--ext)">NAT · su IP pública</div>
+    <div class="chip" id="hv6" style="--c:var(--bad)">IPv6 · se descarta</div>
+  </div>
+  <div class="ip" style="top:auto;bottom:18px;right:auto;left:20px">10.20.0.1</div>
+</div>
+
+<!-- Internet -->
+<div class="ext" id="web" style="--c:var(--ext);left:910px;top:0;width:262px">
+  <div class="ic" style="--c:var(--ext)"><i data-icon="globe"></i></div><div><div class="en">Internet</div><div class="es">te ve con la IP de Ashburn</div></div></div>
+
+<!-- Lo que conviene saber -->
+<div class="fact" style="--c:var(--bad);left:40px">
+  <div class="ic" style="--c:var(--bad)"><i data-icon="ban"></i></div>
+  <div><div class="ft">Sin fugas por IPv6</div><div class="fd">::/0 también entra al túnel y el hub lo descarta: ninguna web te ve en casa.</div></div></div>
+<div class="fact" style="--c:var(--ok);left:424px">
+  <div class="ic" style="--c:var(--ok)"><i data-icon="layers"></i></div>
+  <div><div class="ft">Las dos VPN a la vez</div><div class="fd">wg0 lleva FwMark 51820: no entra en eeuu y sigue yendo directa al hub.</div></div></div>
+<div class="fact" style="--c:var(--warn);left:808px">
+  <div class="ic" style="--c:var(--warn)"><i data-icon="triangle-alert"></i></div>
+  <div><div class="ft">Dónde no funciona</div><div class="fd">Streaming, bancos y webs de Bolivia bloquean las IPs de centros de datos.</div></div></div>
+
+<script>
+document.body.dataset.dot = '6';
+const OK = '#4ade80', EXT = '#60a5fa';
+// Centrar Internet a la altura del NAT
+const nat = document.getElementById('hnat').getBoundingClientRect();
+document.getElementById('web').style.top = (nat.top + nat.height / 2 - 36) + 'px';
+// La VPN del homelab: directa al hub, aunque la salida esté encendida
+wire('lwg0:right', 'hwg0:left', { color: OK, width: 4, arrow: false, mid: 468, label: 'directo', labelColor: OK, at: [468, 300] });
+// La salida: todo el tráfico del portátil y del móvil
+wire('leeuu:right', 'hwg1:left', { color: EXT, width: 4, arrow: false, mid: 496 });
+wire('meeuu:right', 'hwg1:left', { color: EXT, width: 4, arrow: false, mid: 496, label: 'todo el tráfico', labelColor: EXT, at: [496, 520] });
+// Del hub a internet con su IP
+wire('hnat:right', 'web:left', { color: EXT, width: 4 });
+</script>
