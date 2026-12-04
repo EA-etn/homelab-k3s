@@ -3,7 +3,7 @@
 <!-- Salida a internet por EE. UU. (rol wireguard_exit), con el estilo de 02-hybrid -->
 <style>
   :root { --panel: rgba(20, 27, 45, .92); --edge: #2c3650; --muted: #9aa6bd;
-    --app: #2dd4bf; --ok: #4ade80; --bad: #f87171; --ext: #60a5fa; }
+    --app: #2dd4bf; --ok: #4ade80; --bad: #f87171; --ext: #60a5fa; --warn: #fb923c; }
   body { background: linear-gradient(160deg, #0a0f1f 0%, #0e1630 55%, #121a35 100%); }
   .hd { position: absolute; left: 48px; top: 34px; display: flex; align-items: center; gap: 16px; }
   .tag { height: 32px; padding: 0 15px; border-radius: 16px; border: 2px solid var(--app); color: var(--app);
@@ -92,9 +92,9 @@
 <div class="fact" style="--c:var(--ok);left:424px">
   <div class="ic" style="--c:var(--ok)"><i data-icon="layers"></i></div>
   <div><div class="ft">Las dos VPN a la vez</div><div class="fd">wg0 lleva FwMark 51820: no entra en eeuu y sigue yendo directa al hub.</div></div></div>
-<div class="fact" style="--c:var(--ext);left:808px">
-  <div class="ic" style="--c:var(--ext)"><i data-icon="power"></i></div>
-  <div><div class="ft">No arranca sola</div><div class="fd">Bancos, webs de Bolivia y streaming funcionan mejor sin ella.</div></div></div>
+<div class="fact" style="--c:var(--warn);left:808px">
+  <div class="ic" style="--c:var(--warn)"><i data-icon="triangle-alert"></i></div>
+  <div><div class="ft">Dónde no funciona</div><div class="fd">Streaming, bancos y webs de Bolivia bloquean las IPs de centros de datos.</div></div></div>
 
 <script>
 document.body.dataset.dot = '6';
