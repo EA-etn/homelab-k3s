@@ -74,12 +74,15 @@ visitante ──HTTPS──► Cloudflare (nube naranja) ──HTTPS──► vp
 El filtro está en Traefik y no en `ufw`: k3s reenvía el tráfico de los Ingress a los pods con sus
 propias reglas de iptables, y las de entrada de `ufw` no lo controlan de forma fiable.
 
-Para que Traefik vea la IP real de quien conecta hacen falta dos cosas: `externalTrafficPolicy: Local`
-(`platform/traefik`) y que k3s sepa cuál es la IP pública de `vps-lab` (`node-external-ip`, en
-`host_vars/vps-lab.yml`). Sin lo segundo, el tráfico a la IP pública pasaba por el svclb de ServiceLB,
-que cambia la IP de origen por una del clúster (`10.42.x`): el filtro daba 403 también a Cloudflare.
-Con la IP pública anunciada, kube-proxy atiende ese tráfico directamente y conserva la IP de origen,
-como ya pasaba con el de la VPN. Se ve en `kubectl -n kube-system get svc traefik` (`EXTERNAL-IP`).
+Para que Traefik vea la IP real de quien conecta hacen falta dos cosas, las dos en
+`platform/traefik/helmchartconfig.yaml`: `externalTrafficPolicy: Local` y la IP pública de `vps-lab`
+en `externalIPs`. kube-proxy solo conserva el origen para las IPs que conoce como entrada del Service;
+sin la pública, ese tráfico lo atendía el svclb de ServiceLB, que cambia el origen por una IP del
+clúster (`10.42.x`), y el filtro daba 403 también a Cloudflare. Se ve en
+`kubectl -n kube-system get svc traefik` (`EXTERNAL-IP` incluye `216.45.53.36`).
+
+No se usa `node-external-ip` en el nodo (se probó): ServiceLB pasa a anunciar **solo** las IPs
+públicas, quitaría la `10.10.0.2` de la Pi y Grafana por la VPN daría 403.
 
 **Consecuencias:**
 
