@@ -28,7 +28,9 @@ def find(kind, name_part):
 
 ing = find("Ingress", "grafana")
 hosts = [r.get("host") for i in ing for r in i["spec"].get("rules", [])]
-check("grafana.home.arpa" in hosts, "Ingress de Grafana con host grafana.home.arpa")
+check("grafana.lab.antoniocloud.dev" in hosts, "Ingress de Grafana con host grafana.lab.antoniocloud.dev")
+tls_hosts = [h for i in ing for t in i["spec"].get("tls", []) for h in t.get("hosts", [])]
+check("grafana.lab.antoniocloud.dev" in tls_hosts, "Grafana por HTTPS (sección tls del Ingress)")
 
 mw = [i["metadata"].get("annotations", {}).get("traefik.ingress.kubernetes.io/router.middlewares", "") for i in ing]
 check(any("monitoring-grafana-solo-vpn@kubernetescrd" in m for m in mw),

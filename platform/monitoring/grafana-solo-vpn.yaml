@@ -1,6 +1,6 @@
 # Grafana solo responde a la VPN y a la red de casa. vps-lab tiene IP pública y Traefik escucha en
 # sus puertos 80/443: sin esto, cualquiera en internet llegaba al login de Grafana enviando
-# "Host: grafana.home.arpa" a esa IP.
+# "Host: grafana.home.arpa" a esa IP (ahora grafana.lab.antoniocloud.dev, que apunta a 10.10.0.2).
 #
 # Traefik mira la IP de origen real de la conexión (no la cabecera X-Forwarded-For, que el visitante
 # podría inventarse). Le llega sin cambiar gracias a externalTrafficPolicy: Local

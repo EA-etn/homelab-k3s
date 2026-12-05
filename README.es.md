@@ -48,7 +48,7 @@ monitoring (experimentos de chaos 4a y 4b). Por eso el worker pasó a una VPS. R
 | | |
 |---|---|
 | ☸️ **Clúster híbrido** | Control plane de k3s en una Raspberry Pi 4 en casa (arm64, arranca desde SSD) + worker en una VPS en la nube (amd64). La misma imagen multi-arquitectura corre en los dos |
-| 🔒 **Red privada** | WireGuard entre casa y la nube, gestionado con Ansible: cada máquina genera su clave privada, que nunca sale de ella. `ufw` en las VPS, y Grafana solo responde a la VPN (`403` desde internet). El hub es además una VPN de salida por EE. UU. para el portátil y el móvil, sin fugas por IPv6 ([diagrama](docs/diagrams/es/03-salida-eeuu.svg)) |
+| 🔒 **Red privada** | WireGuard entre casa y la nube, gestionado con Ansible: cada máquina genera su clave privada, que nunca sale de ella. `ufw` en las VPS, y Grafana solo responde a la VPN (`403` desde internet), por HTTPS en `grafana.lab.antoniocloud.dev` con certificado de Let's Encrypt ([docs/tls.md](docs/tls.md)). El hub es además una VPN de salida por EE. UU. para el portátil y el móvil, sin fugas por IPv6 ([diagrama](docs/diagrams/es/03-salida-eeuu.svg)) |
 | 🔄 **GitOps** | App of Apps: un solo `kubectl apply`, todo lo demás sale de `apps/`. Self-heal y prune activados |
 | 🎯 **SLOs** | 99,5 % de disponibilidad y 99 % de peticiones en menos de 100 ms, con presupuesto de errores y alertas multi-ventana por burn rate ([docs/slo.md](docs/slo.md)) |
 | 🚨 **Respuesta a incidentes** | Las alertas llegan a Telegram con el enlace al [runbook](docs/runbooks/README.md) de esa alerta. Un [dead man's switch](docs/alerting.md#dead-mans-switch) fuera de casa avisa si lo que cae es el propio sistema de alertas |
@@ -90,6 +90,7 @@ Estos experimentos se hicieron sobre `v1.0-casa` (Pi + portátil). Lo siguiente 
 | `docs/diagrams/` | Diagramas de arquitectura como código (HTML → SVG animado, `docs/diagrams/src`) |
 | `docs/slo.md` | SLOs, política de presupuesto de errores y alertas por burn rate |
 | `docs/alerting.md` | Notificaciones de alertas a Telegram |
+| `docs/tls.md` | HTTPS con dominio propio: cert-manager, Let's Encrypt (DNS-01 en Cloudflare) y un comodín `*.lab`, solo por la VPN |
 | `docs/runbooks/` | Un runbook por alerta: qué significa y qué hacer |
 
 ## Puesta en marcha

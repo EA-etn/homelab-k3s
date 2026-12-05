@@ -33,3 +33,7 @@ vault_healthchecks_ping_url: "https://hc-ping.com/CAMBIAME"
 # Usuario y contraseña de admin de Grafana
 vault_grafana_admin_user: "admin"
 vault_grafana_admin_password: "CAMBIAME"
+
+# Token de la API de Cloudflare para cert-manager (docs/tls.md). Créalo en Cloudflare → Profile →
+# API Tokens, con solo DNS Edit y Zone Read en antoniocloud.dev, y caducidad de 1 año
+vault_cloudflare_api_token: "CAMBIAME"

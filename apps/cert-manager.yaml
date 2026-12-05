@@ -1,0 +1,58 @@
+# cert-manager: pide y renueva solo los certificados HTTPS de Let's Encrypt (docs/tls.md).
+# Demuestra que el dominio es nuestro con el reto DNS-01: crea un registro temporal en el DNS de
+# Cloudflare. Así sirve para servicios que solo se ven por la VPN, a los que Let's Encrypt no llega.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.21.3
+    helm:
+      releaseName: cert-manager
+      valuesObject:
+        crds:
+          enabled: true
+          # Si se borra la Application, los CRDs (y con ellos los certificados) se quedan
+          keep: true
+        # Para ver si el registro del reto ya está publicado, preguntar a DNS públicos (como hará
+        # Let's Encrypt) y no al CoreDNS del clúster, que vive en la Pi
+        dns01RecursiveNameservers: "1.1.1.1:53,8.8.8.8:53"
+        dns01RecursiveNameserversOnly: true
+        resources:
+          requests: {cpu: 10m, memory: 64Mi}
+        webhook:
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+        cainjector:
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+        # Métricas para Prometheus (caducidad de certificados, renovaciones fallidas)
+        prometheus:
+          enabled: true
+          servicemonitor:
+            enabled: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # Los CRDs de cert-manager son grandes para el apply clásico
+      - ServerSideApply=true
+      # El ServiceMonitor necesita el CRD de monitoring: si aún no está, se reintenta
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff: {duration: 15s, factor: 2, maxDuration: 5m}

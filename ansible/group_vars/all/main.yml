@@ -11,8 +11,11 @@ homelab_repo_dir: "{{ playbook_dir }}/.."
 
 # Nombres que resuelve /etc/hosts en el PC: apuntan a la Pi por la VPN (funcionan fuera de casa con wg0)
 homelab_hostnames:
-  - grafana.home.arpa
+  - grafana.lab.antoniocloud.dev
   - demo-api.home.arpa
+# Nombres que ya no se usan: se quitan de /etc/hosts
+homelab_hostnames_removed:
+  - grafana.home.arpa
 
 # Los secretos NO van aquí: van cifrados en vault.yml (plantilla: ansible/vault.example.yml; ver docs/ansible.md)
 

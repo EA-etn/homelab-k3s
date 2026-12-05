@@ -1,0 +1,44 @@
+# Emisores de Let's Encrypt. Los dos validan con DNS-01 en Cloudflare, con el token del Secret
+# cert-manager/cloudflare-api-token (lo crea Ansible desde el vault; permisos: DNS Edit y Zone Read,
+# solo en antoniocloud.dev).
+#
+# - letsencrypt-staging: el entorno de pruebas. Certificados que el navegador NO acepta, pero sin
+#   los límites de uso del real. Para probar cambios en la configuración sin gastar intentos.
+# - letsencrypt-prod: el real. Es el que usan los certificados.
+#
+# Sin correo: Let's Encrypt ya no envía avisos de caducidad; de eso se encarga cert-manager renovando.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-staging-account
+    solvers:
+      - selector:
+          dnsZones: [antoniocloud.dev]
+        dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: api-token
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-prod-account
+    solvers:
+      - selector:
+          dnsZones: [antoniocloud.dev]
+        dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: api-token
