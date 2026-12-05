@@ -151,10 +151,18 @@ spec:
             existingSecret: grafana-admin
             userKey: admin-user
             passwordKey: admin-password
+          # Enlaces de las alertas y redirecciones con la dirección real
+          grafana.ini:
+            server:
+              root_url: https://grafana.lab.antoniocloud.dev
           ingress:
             enabled: true
             ingressClassName: traefik
-            hosts: [grafana.home.arpa]
+            hosts: [grafana.lab.antoniocloud.dev]
+            # HTTPS con el certificado comodín *.lab (platform/certificates): sin secretName, Traefik
+            # usa su certificado por defecto, que es ese
+            tls:
+              - hosts: [grafana.lab.antoniocloud.dev]
             # Solo desde la VPN o la red de casa: vps-lab tiene IP pública y Traefik escucha en
             # ella (platform/monitoring/grafana-solo-vpn.yaml). Desde internet: 403
             annotations:

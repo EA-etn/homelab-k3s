@@ -1,0 +1,29 @@
+# Emisores de Let's Encrypt y el certificado comodín *.lab.antoniocloud.dev (platform/certificates).
+# Van después de cert-manager, que instala los CRDs (ClusterIssuer, Certificate).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: certificates
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/EA-etn/homelab-k3s.git
+    targetRevision: main
+    path: platform/certificates
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff: {duration: 30s, factor: 2, maxDuration: 5m}

@@ -113,6 +113,9 @@ curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: grafana.home.arpa' http://216
 curl -s -o /dev/null -w '%{http_code}\n' http://grafana.home.arpa                            # 302 (login), por la VPN
 ```
 
+Grafana se movió después a `https://grafana.lab.antoniocloud.dev`, con certificado de Let's Encrypt
+y el mismo bloqueo ([tls.md](tls.md)).
+
 ### La migración: reconstruir
 
 Cambian las IPs de los nodos, así que en vez de tocar el clúster en marcha se reconstruye (ya

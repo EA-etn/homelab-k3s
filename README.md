@@ -48,7 +48,7 @@ The laptop slept and moved around: when it went, half the app and all the monito
 | | |
 |---|---|
 | ☸️ **Hybrid cluster** | k3s control plane on a Raspberry Pi 4 at home (arm64, boots from SSD) + worker on a cloud VPS (amd64). The same multi-arch image runs on both |
-| 🔒 **Private network** | WireGuard between home and cloud, managed by Ansible: each machine generates its own private key, which never leaves it. `ufw` on the VPS, and Grafana answers only the VPN (`403` from the internet). The hub is also a US exit VPN for the laptop and the phone, with no IPv6 leaks ([diagram](docs/diagrams/en/03-salida-eeuu.svg)) |
+| 🔒 **Private network** | WireGuard between home and cloud, managed by Ansible: each machine generates its own private key, which never leaves it. `ufw` on the VPS, and Grafana answers only the VPN (`403` from the internet), over HTTPS at `grafana.lab.antoniocloud.dev` with a Let's Encrypt certificate ([docs/tls.md](docs/tls.md)). The hub is also a US exit VPN for the laptop and the phone, with no IPv6 leaks ([diagram](docs/diagrams/en/03-salida-eeuu.svg)) |
 | 🔄 **GitOps** | App of Apps: one `kubectl apply`, everything else comes from `apps/`. Self-heal and prune on |
 | 🎯 **SLOs** | 99.5 % availability and 99 % of requests under 100 ms, with an error budget and multi-window burn-rate alerts ([docs/slo.md](docs/slo.md)) |
 | 🚨 **Incident response** | Alerts reach Telegram with a link to the [runbook](docs/runbooks/README.md) for that alert. A [dead man's switch](docs/alerting.md#dead-mans-switch) outside the house warns if alerting itself goes down |
@@ -90,6 +90,7 @@ These experiments ran on `v1.0-casa` (Pi + laptop). Repeating the node experimen
 | `docs/diagrams/` | Architecture diagrams as code (HTML → animated SVG, `docs/diagrams/src`) |
 | `docs/slo.md` | SLOs, error budget policy and burn-rate alerts (Spanish) |
 | `docs/alerting.md` | Alert notifications to Telegram (Spanish) |
+| `docs/tls.md` | HTTPS with my own domain: cert-manager, Let's Encrypt (DNS-01 on Cloudflare) and a `*.lab` wildcard, VPN only (Spanish) |
 | `docs/runbooks/` | One runbook per alert: what it means and what to do (Spanish) |
 
 ## Getting started

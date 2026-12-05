@@ -34,11 +34,14 @@ Actualízalo cuando cambie el hardware o lo instalado.
 | `demo-api` | 2 réplicas, una por nodo | `demo-api` | ArgoCD (`apps/demo-api.yaml`) |
 | `monitoring` (kube-prometheus-stack 92.17.1) | Prometheus, Grafana, Alertmanager en `vps-lab`; node-exporter en los dos nodos | `monitoring` | ArgoCD (`apps/monitoring.yaml`) |
 | `monitoring-extras` | dashboards, alertas y SLOs de `demo-api`; Grafana solo desde la VPN | `monitoring` | ArgoCD (`apps/monitoring-extras.yaml`) |
+| `cert-manager` (chart v1.21.3) | certificados de Let's Encrypt con DNS-01 en Cloudflare ([tls.md](tls.md)) | `cert-manager` | ArgoCD (`apps/cert-manager.yaml`) |
+| `certificates` | emisores de Let's Encrypt y el certificado `*.lab.antoniocloud.dev` de Traefik | `kube-system` | ArgoCD (`apps/certificates.yaml`) |
 | `descheduler` (chart 0.37.0) | reequilibra `demo-api` entre nodos cada 5 min | `descheduler` | ArgoCD (`apps/descheduler.yaml`) |
 
 ## Observaciones
 
-- Grafana: `http://grafana.home.arpa` (en `/etc/hosts` del portátil → `10.10.0.2`, por la VPN).
+- Grafana: `https://grafana.lab.antoniocloud.dev`, con certificado de Let's Encrypt ([tls.md](tls.md)).
+  El DNS apunta a `10.10.0.2` (por la VPN), y también está en `/etc/hosts` del portátil.
   Desde internet responde **403**. Usuario y contraseña en el Secret `monitoring/grafana-admin`, que
   crea Ansible desde el vault.
 - `demo-api` responde en `http://demo-api.home.arpa` (igual, por la VPN). También llega por la IP
