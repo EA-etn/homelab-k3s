@@ -5,6 +5,14 @@
 node-name: {{ inventory_hostname }}
 node-ip: {{ wireguard_ip }}
 flannel-iface: {{ k3s_flannel_iface }}
+{% if k3s_node_external_ip is defined %}
+# IP pública del nodo. ServiceLB la anuncia como entrada de Traefik y kube-proxy atiende el tráfico que
+# llega a ella conservando la IP de origen (externalTrafficPolicy: Local). Sin esto, ese tráfico pasaba
+# por el svclb, que cambia la IP de origen por una del clúster (10.42.x): Traefik no podía distinguir
+# a Cloudflare de cualquier otro, y el filtro solo-cloudflare daba 403 a todos (docs/tls.md).
+# La red de los pods (Flannel) sigue por wg0: flannel-external-ip no está activado.
+node-external-ip: {{ k3s_node_external_ip }}
+{% endif %}
 # Prometheus, Grafana y Alertmanager solo van a los nodos "worker" (se aplica al registrar el nodo)
 node-label:
   - homelab/role={{ k3s_agent_node_role }}

@@ -71,9 +71,15 @@ visitante ──HTTPS──► Cloudflare (nube naranja) ──HTTPS──► vp
 | Middleware `solo-cloudflare` | `platform/demo-api-public/middlewares.yaml` | Traefik solo acepta conexiones desde los rangos de Cloudflare: directo a la IP, **403** |
 | Middleware `solo-vpn` | El mismo archivo, aplicado al Ingress del chart desde `apps/demo-api.yaml` | `demo-api.home.arpa` ya no responde desde internet, solo por la VPN |
 
-El filtro está en Traefik y no en `ufw`, igual que el de Grafana, que ya está probado: k3s reenvía
-el tráfico de los Ingress a los pods con sus propias reglas de iptables, y las de entrada de `ufw` no
-lo controlan de forma fiable. Traefik ve la IP real de quien conecta (`externalTrafficPolicy: Local`).
+El filtro está en Traefik y no en `ufw`: k3s reenvía el tráfico de los Ingress a los pods con sus
+propias reglas de iptables, y las de entrada de `ufw` no lo controlan de forma fiable.
+
+Para que Traefik vea la IP real de quien conecta hacen falta dos cosas: `externalTrafficPolicy: Local`
+(`platform/traefik`) y que k3s sepa cuál es la IP pública de `vps-lab` (`node-external-ip`, en
+`host_vars/vps-lab.yml`). Sin lo segundo, el tráfico a la IP pública pasaba por el svclb de ServiceLB,
+que cambia la IP de origen por una del clúster (`10.42.x`): el filtro daba 403 también a Cloudflare.
+Con la IP pública anunciada, kube-proxy atiende ese tráfico directamente y conserva la IP de origen,
+como ya pasaba con el de la VPN. Se ve en `kubectl -n kube-system get svc traefik` (`EXTERNAL-IP`).
 
 **Consecuencias:**
 
