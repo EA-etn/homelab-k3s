@@ -12,6 +12,14 @@
 # Traefik ve la IP real de quien llama (con "Cluster" la veía cambiada por una IP interna). Así
 # puede distinguir una visita desde internet de una desde la VPN: Grafana solo acepta la VPN
 # (platform/monitoring/grafana-solo-vpn.yaml). Funciona porque hay una copia en cada nodo.
+#
+# externalIPs: la IP pública de vps-lab. kube-proxy solo conserva la IP de origen para las IPs que
+# conoce como entrada del Service. Las que pone ServiceLB son las de la VPN (10.10.0.2 y .3); lo que
+# llegaba a la IP pública lo atendía el svclb, que cambia el origen por una IP del clúster (10.42.x),
+# y el filtro solo-cloudflare de demolab daba 403 también a Cloudflare. Con la IP aquí, kube-proxy
+# atiende ese tráfico directamente y Traefik ve la IP real (la de Cloudflare).
+# No se usa node-external-ip en el nodo: ServiceLB pasaría a anunciar SOLO las IPs públicas, quitaría
+# la 10.10.0.2 de la Pi y Grafana por la VPN daría 403.
 apiVersion: helm.cattle.io/v1
 kind: HelmChartConfig
 metadata:
@@ -24,6 +32,8 @@ spec:
     service:
       spec:
         externalTrafficPolicy: Local
+        externalIPs:
+          - 216.45.53.36   # vps-lab (Cloudflare → demolab.antoniocloud.dev)
     topologySpreadConstraints:
       - maxSkew: 1
         topologyKey: kubernetes.io/hostname
