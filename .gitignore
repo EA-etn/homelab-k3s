@@ -12,3 +12,4 @@ tests/monitoring/*.generated.yaml
 
 # Dependencias de los diagramas
 node_modules
+tests/certificates/rules.generated.yaml

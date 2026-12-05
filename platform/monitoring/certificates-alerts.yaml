@@ -1,0 +1,40 @@
+# Alertas de los certificados HTTPS (cert-manager, docs/tls.md). cert-manager renueva cada certificado
+# cuando le queda un tercio de vida: 30 días en los de Let's Encrypt (90 días). Si falla (token de
+# Cloudflare caducado, cambio en el DNS…), sin esto nadie se entera hasta que el navegador avisa.
+# Métricas: el ServiceMonitor de cert-manager (apps/cert-manager.yaml).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: certificates
+  namespace: monitoring
+spec:
+  groups:
+    - name: certificates
+      rules:
+        # Con menos de 21 días, la renovación lleva más de una semana fallando: aún quedan 3 semanas
+        # para arreglarlo antes de que caduque
+        - alert: CertificateExpiringSoon
+          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 21 * 24 * 3600
+          for: 1h
+          labels: {severity: warning}
+          annotations:
+            runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
+            summary: El certificado {{ $labels.name }} caduca en {{ $value | humanizeDuration }}
+            description: cert-manager debía haberlo renovado cuando le quedaban 30 días. La renovación está fallando.
+        - alert: CertificateNotReady
+          expr: max by (namespace, name) (certmanager_certificate_ready_status{condition="False"}) == 1
+          for: 1h
+          labels: {severity: warning}
+          annotations:
+            runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
+            summary: El certificado {{ $labels.name }} no está listo
+            description: cert-manager no consigue emitirlo o renovarlo desde hace 1 hora.
+        # Si cert-manager se cae, sus métricas desaparecen y las dos alertas de arriba no pueden saltar
+        - alert: CertManagerMetricsAbsent
+          expr: absent(certmanager_certificate_expiration_timestamp_seconds)
+          for: 30m
+          labels: {severity: warning}
+          annotations:
+            runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
+            summary: cert-manager no envía métricas
+            description: Prometheus no ve ningún certificado desde hace 30 minutos. Sin métricas, nadie vigila las renovaciones.
