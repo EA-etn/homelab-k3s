@@ -104,7 +104,7 @@ llegaba al login de Grafana enviando `Host: grafana.home.arpa` a esa IP. Se cerr
 |---|---|
 | `externalTrafficPolicy: Local` en Traefik (`platform/traefik`) | Cada nodo entrega la petición a su propia copia de Traefik y Traefik ve la IP real de quien llama |
 | Middleware `grafana-solo-vpn` (`platform/monitoring`) | Grafana solo acepta la VPN (`10.10.0.0/24`) y la red de casa; el resto recibe **403** |
-| demo-api | Sigue pública: es la demo |
+| demo-api | Pública solo en `https://demolab.antoniocloud.dev`, **a través de Cloudflare**. Llamando directamente a la IP: 403 ([tls.md](tls.md#demo-api-pública-demolabantonioclouddev)) |
 
 Se comprueba desde fuera de la VPN y desde dentro:
 

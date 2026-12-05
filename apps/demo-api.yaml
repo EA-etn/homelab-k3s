@@ -17,6 +17,13 @@ spec:
     helm:
       valueFiles:
         - values-homelab.yaml
+      # Lo que decide la plataforma, encima de los valores del repo de la app: el nombre interno
+      # (demo-api.home.arpa) solo desde la VPN y la red de casa. El público es demolab.antoniocloud.dev,
+      # a través de Cloudflare (platform/demo-api-public)
+      valuesObject:
+        ingress:
+          annotations:
+            traefik.ingress.kubernetes.io/router.middlewares: demo-api-solo-vpn@kubernetescrd
   destination:
     server: https://kubernetes.default.svc
     namespace: demo-api

@@ -55,6 +55,40 @@ kubectl get certificaterequest,order,challenge -A
 kubectl -n kube-system describe challenge      # aquí salen los errores de Cloudflare o de DNS
 ```
 
+## demo-api pública: `demolab.antoniocloud.dev`
+
+La demo se ve desde cualquier sitio, pero **siempre a través de Cloudflare**:
+
+```
+visitante ──HTTPS──► Cloudflare (nube naranja) ──HTTPS──► vps-lab (Traefik) ──► demo-api
+```
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Registro `demolab` → IP de `vps-lab` | Cloudflare, **nube naranja** (*Proxied*) | El DNS responde con IPs de Cloudflare: nadie ve la IP de la VPS |
+| Modo SSL/TLS **Full (strict)** | Cloudflare (toda la zona) | Cloudflare → VPS también cifrado, y comprueba que el certificado del origen es válido |
+| Certificado `demolab.antoniocloud.dev` | `platform/demo-api-public/demolab.yaml` (`demo-api`) | El del origen, de Let's Encrypt por DNS-01. El que ve el visitante es el de Cloudflare |
+| Middleware `solo-cloudflare` | `platform/demo-api-public/middlewares.yaml` | Traefik solo acepta conexiones desde los rangos de Cloudflare: directo a la IP, **403** |
+| Middleware `solo-vpn` | El mismo archivo, aplicado al Ingress del chart desde `apps/demo-api.yaml` | `demo-api.home.arpa` ya no responde desde internet, solo por la VPN |
+
+El filtro está en Traefik y no en `ufw`, igual que el de Grafana, que ya está probado: k3s reenvía
+el tráfico de los Ingress a los pods con sus propias reglas de iptables, y las de entrada de `ufw` no
+lo controlan de forma fiable. Traefik ve la IP real de quien conecta (`externalTrafficPolicy: Local`).
+
+**Consecuencias:**
+
+- Todo lo público en `vps-lab` tiene que ir por Cloudflare (nube naranja). Lo interno, por la VPN.
+- Si Cloudflare publica rangos nuevos (pasa poco), las visitas que entren por ellos recibirían 403
+  hasta actualizar la lista: `curl -s https://www.cloudflare.com/ips-v4`.
+- Si Cloudflare cae, la demo no se ve. Para una demo es aceptable.
+- Para depurar, se entra por la VPN (`demo-api.home.arpa`), no por la IP pública.
+
+```bash
+curl -sI https://demolab.antoniocloud.dev | grep -iE '^HTTP|^server'   # 200 · server: cloudflare
+curl -s -o /dev/null -w '%{http_code}\n' -k --resolve demolab.antoniocloud.dev:443:216.45.53.36 \
+  https://demolab.antoniocloud.dev                                       # 403: directo a la VPS
+```
+
 ## Alertas
 
 Si una renovación falla, Telegram avisa con semanas de margen (`platform/monitoring/certificates-alerts.yaml`,

@@ -1,0 +1,53 @@
+# demo-api pública en https://demolab.antoniocloud.dev, SIEMPRE a través de Cloudflare (docs/tls.md):
+#
+#   visitante ──HTTPS──► Cloudflare (nube naranja) ──HTTPS──► vps-lab (Traefik) ──► demo-api
+#
+# - Cloudflare oculta la IP de la VPS y la protege (DDoS, caché).
+# - Cloudflare → vps-lab también va cifrado y verificado (modo "Full (strict)"): este certificado de
+#   Let's Encrypt, emitido por DNS-01 como el comodín *.lab.
+# - Traefik solo acepta conexiones que vengan de Cloudflare (middleware solo-cloudflare): quien llame
+#   directamente a la IP de la VPS recibe 403. Lo mira en la IP real de la conexión, que llega sin
+#   cambiar gracias a externalTrafficPolicy: Local (platform/traefik).
+#
+# Vive aquí y no en el chart de demo-api (repo devsecops-pipeline): cómo se publica una app lo decide
+# la plataforma.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: demolab
+  namespace: demo-api
+spec:
+  secretName: demolab-tls
+  dnsNames:
+    - demolab.antoniocloud.dev
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demolab
+  namespace: demo-api
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: demo-api-solo-cloudflare@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [demolab.antoniocloud.dev]
+      secretName: demolab-tls
+  rules:
+    - host: demolab.antoniocloud.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: demo-api
+                port:
+                  number: 80
