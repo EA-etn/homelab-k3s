@@ -55,6 +55,17 @@ kubectl get certificaterequest,order,challenge -A
 kubectl -n kube-system describe challenge      # aquí salen los errores de Cloudflare o de DNS
 ```
 
+## Alertas
+
+Si una renovación falla, Telegram avisa con semanas de margen (`platform/monitoring/certificates-alerts.yaml`,
+runbook [Certificados](runbooks/Certificados.md)):
+
+| Alerta | Cuándo |
+|---|---|
+| `CertificateExpiringSoon` | Quedan menos de 21 días (debía renovarse a los 30) |
+| `CertificateNotReady` | El certificado lleva 1 hora sin estar listo |
+| `CertManagerMetricsAbsent` | cert-manager no envía métricas: nadie vigila las renovaciones |
+
 ## Rotar el token de Cloudflare (cada año)
 
 1. Cloudflare → *Profile* → *API Tokens*: crear uno nuevo con los mismos permisos y borrar el viejo.

@@ -57,6 +57,10 @@ jobs:
       - name: Tests de las reglas del SLO
         run: tests/slo/run.sh
 
+      # Alertas de caducidad y renovación de los certificados HTTPS
+      - name: Tests de las alertas de certificados
+        run: tests/certificates/run.sh
+
       # amtool viene con Alertmanager (misma versión que despliega kube-prometheus-stack)
       - name: Instalar amtool
         run: |
