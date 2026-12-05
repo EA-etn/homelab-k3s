@@ -37,7 +37,7 @@ module.exports = {
     'worker k3s · amd64': 'k3s worker · amd64',
     'Grafana · solo VPN': 'Grafana · VPN only',
     'fuente de verdad': 'source of truth',
-    'firewall: solo lo necesario': 'firewall: bare minimum',
+    'a través de Cloudflare': 'through Cloudflare',
     'ArgoCD lee Git': 'ArgoCD reads Git',
     'alertas': 'alerts',
     'latido': 'heartbeat',
