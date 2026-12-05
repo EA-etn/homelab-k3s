@@ -1,0 +1,36 @@
+# Acceso al clúster desde el móvil (kubectl y k9s en Termux), con una credencial PROPIA y no con
+# el kubeconfig de administrador de k3s (docs/movil.md):
+# - si se pierde el móvil, se revoca solo esta credencial y la laptop sigue igual;
+# - Kubernetes registra las acciones como "movil", distintas de las de la laptop.
+#
+# Permisos de administrador completos (cluster-admin): para poder arreglar cualquier cosa sin la laptop.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: movil
+  namespace: kube-system
+---
+# El token lo genera el propio clúster dentro de este Secret: nunca pasa por Git.
+# Revocar (y cambiarlo por uno nuevo): kubectl -n kube-system delete secret movil-token
+# ArgoCD vuelve a crear el Secret y el clúster le pone un token distinto; el viejo deja de valer.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: movil-token
+  namespace: kube-system
+  annotations:
+    kubernetes.io/service-account.name: movil
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: movil-cluster-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: movil
+    namespace: kube-system

@@ -49,6 +49,61 @@
   when: inventory_hostname == wireguard_hub
   notify: Aplicar el reenvío de paquetes
 
+# --- Equipos sin Ansible (el móvil): claves generadas en el hub, solo las lee root ------------------
+
+- name: Hub · equipos sin Ansible en la VPN
+  when: inventory_hostname == wireguard_hub and wireguard_devices | length > 0
+  block:
+    - name: Crear /etc/wireguard/clientes (solo root)
+      ansible.builtin.file:
+        path: /etc/wireguard/clientes
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Generar la clave de cada equipo (solo la primera vez)
+      ansible.builtin.shell: umask 077 && wg genkey > /etc/wireguard/clientes/{{ item.name }}-homelab.key
+      args:
+        creates: "/etc/wireguard/clientes/{{ item.name }}-homelab.key"
+      loop: "{{ wireguard_devices }}"
+
+    - name: Leer la clave privada de cada equipo
+      ansible.builtin.slurp:
+        src: "/etc/wireguard/clientes/{{ item.name }}-homelab.key"
+      loop: "{{ wireguard_devices }}"
+      register: wireguard_device_slurp
+      failed_when: wireguard_device_slurp.failed and not ansible_check_mode
+      no_log: true
+
+    - name: Calcular la clave pública de cada equipo
+      ansible.builtin.shell: wg pubkey < /etc/wireguard/clientes/{{ item.name }}-homelab.key
+      loop: "{{ wireguard_devices }}"
+      register: wireguard_device_pub
+      changed_when: false
+      check_mode: false
+      failed_when: wireguard_device_pub.rc != 0 and not ansible_check_mode
+
+    - name: Guardar las claves de los equipos
+      ansible.builtin.set_fact:
+        wireguard_device_keys: >-
+          {{ dict(wireguard_devices | map(attribute='name')
+          | zip(wireguard_device_pub.results | map(attribute='stdout', default=''))) }}
+        wireguard_device_private: >-
+          {{ dict(wireguard_devices | map(attribute='name')
+          | zip(wireguard_device_slurp.results | map(attribute='content', default='') | map('b64decode') | map('trim'))) }}
+      no_log: true
+
+    - name: Configuración de cada equipo (para el QR)
+      ansible.builtin.template:
+        src: device.conf.j2
+        dest: "/etc/wireguard/clientes/{{ item.name }}-homelab.conf"
+        owner: root
+        group: root
+        mode: "0600"
+      loop: "{{ wireguard_devices }}"
+      no_log: true
+
 - name: Escribir la configuración de la VPN
   ansible.builtin.template:
     src: wg0.conf.j2
