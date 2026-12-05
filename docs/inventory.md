@@ -36,6 +36,7 @@ Actualízalo cuando cambie el hardware o lo instalado.
 | `monitoring-extras` | dashboards, alertas y SLOs de `demo-api`; Grafana solo desde la VPN | `monitoring` | ArgoCD (`apps/monitoring-extras.yaml`) |
 | `cert-manager` (chart v1.21.3) | certificados de Let's Encrypt con DNS-01 en Cloudflare ([tls.md](tls.md)) | `cert-manager` | ArgoCD (`apps/cert-manager.yaml`) |
 | `certificates` | emisores de Let's Encrypt y el certificado `*.lab.antoniocloud.dev` de Traefik | `kube-system` | ArgoCD (`apps/certificates.yaml`) |
+| `demo-api-public` | demo-api en `demolab.antoniocloud.dev` a través de Cloudflare, con certificado de origen y filtro solo-Cloudflare | `demo-api` | ArgoCD (`apps/demo-api-public.yaml`) |
 | `access` | ServiceAccount `movil` (cluster-admin) para gestionar desde el móvil ([movil.md](movil.md)) | `kube-system` | ArgoCD (`apps/access.yaml`) |
 | `descheduler` (chart 0.37.0) | reequilibra `demo-api` entre nodos cada 5 min | `descheduler` | ArgoCD (`apps/descheduler.yaml`) |
 
@@ -45,8 +46,8 @@ Actualízalo cuando cambie el hardware o lo instalado.
   El DNS apunta a `10.10.0.2` (por la VPN), y también está en `/etc/hosts` del portátil.
   Desde internet responde **403**. Usuario y contraseña en el Secret `monitoring/grafana-admin`, que
   crea Ansible desde el vault.
-- `demo-api` responde en `http://demo-api.home.arpa` (igual, por la VPN). También llega por la IP
-  pública de `vps-lab` con esa cabecera `Host`: es la demo y no guarda nada.
+- `demo-api` es pública en `https://demolab.antoniocloud.dev`, a través de Cloudflare ([tls.md](tls.md)).
+  Por la VPN también responde en `http://demo-api.home.arpa`. Directamente a la IP de `vps-lab`: 403.
 - Las métricas de Prometheus empezaron de cero el 2026-11-24 (la reconstrucción no las conserva).
 
 ### Historia (`v1.0-casa`)
