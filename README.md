@@ -90,6 +90,7 @@ These experiments ran on `v1.0-casa` (Pi + laptop). Repeating the node experimen
 | `docs/diagrams/` | Architecture diagrams as code (HTML → animated SVG, `docs/diagrams/src`) |
 | `docs/slo.md` | SLOs, error budget policy and burn-rate alerts (Spanish) |
 | `docs/alerting.md` | Alert notifications to Telegram (Spanish) |
+| `docs/movil.md` | Managing the cluster from the phone: homelab VPN profile, `kubectl` and `k9s` in Termux, a revocable credential (Spanish) |
 | `docs/tls.md` | HTTPS with my own domain: cert-manager, Let's Encrypt (DNS-01 on Cloudflare) and a `*.lab` wildcard, VPN only (Spanish) |
 | `docs/runbooks/` | One runbook per alert: what it means and what to do (Spanish) |
 

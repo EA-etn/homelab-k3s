@@ -17,6 +17,13 @@ ListenPort = {{ wireguard_port }}
 PublicKey = {{ hostvars[host].wireguard_public_key }}
 AllowedIPs = {{ hostvars[host].wireguard_ip }}/32
 {% endfor %}
+{% for dev in wireguard_devices %}
+
+[Peer]
+# {{ dev.name }} (configuración en /etc/wireguard/clientes/{{ dev.name }}-homelab.conf)
+PublicKey = {{ wireguard_device_keys[dev.name] | default('') }}
+AllowedIPs = {{ dev.ip }}/32
+{% endfor %}
 {% else %}
 
 [Peer]

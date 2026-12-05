@@ -3,3 +3,10 @@ wireguard_interface: wg0
 # Cada cuánto las máquinas detrás de un router (la Pi, el PC) avisan al hub de que siguen ahí,
 # para que el router no cierre el camino de vuelta
 wireguard_keepalive: 25
+# Equipos sin Ansible en la VPN del homelab (el móvil): sus claves y su configuración se generan en
+# el hub, en /etc/wireguard/clientes/<nombre>-homelab.conf, para escanearlas como QR. Solo llevan por
+# el túnel el tráfico hacia la VPN (10.10.0.0/24): lo demás sale por la conexión normal.
+# Para revocar uno: quitarlo de aquí y ejecutar site.yml.
+wireguard_devices:
+  - name: movil
+    ip: 10.10.0.10

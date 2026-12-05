@@ -36,6 +36,7 @@ Actualízalo cuando cambie el hardware o lo instalado.
 | `monitoring-extras` | dashboards, alertas y SLOs de `demo-api`; Grafana solo desde la VPN | `monitoring` | ArgoCD (`apps/monitoring-extras.yaml`) |
 | `cert-manager` (chart v1.21.3) | certificados de Let's Encrypt con DNS-01 en Cloudflare ([tls.md](tls.md)) | `cert-manager` | ArgoCD (`apps/cert-manager.yaml`) |
 | `certificates` | emisores de Let's Encrypt y el certificado `*.lab.antoniocloud.dev` de Traefik | `kube-system` | ArgoCD (`apps/certificates.yaml`) |
+| `access` | ServiceAccount `movil` (cluster-admin) para gestionar desde el móvil ([movil.md](movil.md)) | `kube-system` | ArgoCD (`apps/access.yaml`) |
 | `descheduler` (chart 0.37.0) | reequilibra `demo-api` entre nodos cada 5 min | `descheduler` | ArgoCD (`apps/descheduler.yaml`) |
 
 ## Observaciones

@@ -1,0 +1,11 @@
+# {{ item.name }}: VPN del homelab (solo 10.10.0.x por el túnel). Escanéala como QR con la app de WireGuard:
+#   sudo qrencode -t ansiutf8 -r /etc/wireguard/clientes/{{ item.name }}-homelab.conf
+[Interface]
+PrivateKey = {{ wireguard_device_private[item.name] }}
+Address = {{ item.ip }}/32
+
+[Peer]
+PublicKey = {{ wireguard_public_key }}
+Endpoint = {{ wireguard_endpoint }}:{{ wireguard_port }}
+AllowedIPs = {{ wireguard_network }}
+PersistentKeepalive = {{ wireguard_keepalive }}

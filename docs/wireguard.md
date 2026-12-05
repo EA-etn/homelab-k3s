@@ -146,6 +146,9 @@ va cifrado hasta el hub) o para webs que solo funcionan desde allí.
 | `eeuu` (10.20.0.2) | Portátil | Todo el tráfico (`0.0.0.0/0, ::/0`) y el DNS (1.1.1.1) por el túnel. **No arranca solo** |
 | `movil` (10.20.0.10) | Móvil, app de WireGuard | Configuración generada en el hub, para escanear como QR |
 
+El móvil tiene además un perfil **homelab** en la VPN del homelab (`10.10.0.10`), para gestionar el
+clúster sin la laptop ([movil.md](movil.md)).
+
 La VPN del homelab (`wg0`) sigue funcionando igual con la salida encendida o apagada. Para eso, en el
 portátil `wg0` y `eeuu` llevan la misma marca (`FwMark = 51820`): `eeuu` manda todo por su túnel
 **salvo** lo marcado, así que los paquetes cifrados de `wg0` siguen yendo directos al hub. Sin la
