@@ -107,6 +107,7 @@ Estos experimentos se hicieron sobre `v1.0-casa` (Pi + portátil). Lo siguiente 
 | `docs/movil.md` | Gestionar el clúster desde el móvil: perfil de la VPN del homelab, `kubectl` y `k9s` en Termux, una credencial revocable |
 | `docs/tls.md` | HTTPS con dominio propio: cert-manager, Let's Encrypt (DNS-01 en Cloudflare) y un comodín `*.lab`, solo por la VPN |
 | `docs/runbooks/` | Un runbook por alerta: qué significa y qué hacer |
+| `docs/postmortems/` | Incidentes reales, sin culpables: cronología, causa, qué funcionó y las acciones |
 
 ## Puesta en marcha
 

@@ -13,6 +13,7 @@ homelab se puede **reconstruir desde cero** con un comando, o **comprobar** que 
 | SSH solo con llave y fail2ban en las VPS | Ansible · rol `hardening` ([abajo](#ssh-y-fail2ban)) |
 | Parches de seguridad automáticos en las VPS | Ansible · rol `security_updates` ([abajo](#parches-de-seguridad-automáticos)) |
 | Red privada WireGuard entre la Pi, las VPS y el PC | Ansible · rol `wireguard` ([wireguard.md](wireguard.md)) |
+| Vigilante de red en la Pi y las VPS | Ansible · rol `netwatch` ([abajo](#vigilante-de-red-netwatch)) |
 | k3s: servidor en la Pi y agente en `vps-lab`, por la VPN | Ansible · roles `k3s_server` y `k3s_agent` |
 | Secrets del clúster (Telegram, healthchecks.io, Grafana) | Ansible · rol `cluster_secrets`, desde el vault cifrado |
 | ArgoCD y la Application raíz | Ansible · rol `argocd` |
@@ -27,6 +28,7 @@ site.yml
     hardening       → las VPS
     security_updates → las VPS
     wireguard       → la Pi, las VPS y el PC
+    netwatch        → la Pi y las VPS
  2. k3s_server      → la Pi
  3. k3s_agent       → vps-lab
  4. cluster_secrets → la Pi (crea los Secrets antes de que ArgoCD despliegue monitoring)
@@ -195,6 +197,39 @@ Se cambia en `roles/security_updates/defaults/main.yml` (el de `vps-estable`, en
 ```bash
 ssh antonio@107.175.134.57 systemctl list-timers 'apt-daily*'
 ```
+
+## Vigilante de red (netwatch)
+
+La Pi y las dos VPS llevan **netwatch** (rol `netwatch`): un servicio que cada minuto hace ping a cada
+tramo del camino y deja en el journal de la propia máquina **cuándo cae y cuándo vuelve cada uno**.
+Solo escribe cuando algo cambia, así que el registro está vacío mientras todo va bien. Nació del
+[corte del 9 de diciembre](postmortems/2026-12-09-corte-vpn.md): la VPN estuvo cortada 2 h 18 min y
+no se pudo saber qué tramo falló.
+
+El registro queda en el disco de cada máquina: sobrevive aunque la red esté cortada y Prometheus no
+pueda leerla. Al caer un destino público guarda además un `mtr` (en qué salto se pierde); al caer uno
+de la VPN, el último contacto de cada vecino de WireGuard (nunca las claves).
+
+| Máquina | Destinos (`host_vars`) |
+|---|---|
+| `devops-lab` (Pi) | router, internet (1.1.1.1), hub y vps-lab por IP pública, hub y vps-lab por la VPN |
+| `vps-lab` | internet, hub por IP pública y por la VPN, la Pi por la VPN |
+| `vps-estable` (hub) | internet, vps-lab por IP pública, la Pi y vps-lab por la VPN |
+
+```bash
+ssh antonio@10.10.0.2 journalctl -t netwatch --since "-1d"
+```
+
+```
+CAIDO hub-publico (107.175.134.57) · estado: router=ok internet=ok hub-publico=CAIDO vps-lab-publico=CAIDO hub-vpn=CAIDO vps-lab-vpn=CAIDO
+mtr hub-publico:   7.|-- 200.87.x.x   0.0%  10  ...
+mtr hub-publico:   8.|-- ???        100.0   10  ...
+RECUPERADO hub-publico (107.175.134.57) tras 138 min · estado: router=ok internet=ok ...
+```
+
+Cómo leerlo: si caen los destinos públicos pero `internet` sigue bien, es la ruta de casa a RackNerd;
+si solo cae la VPN, es WireGuard; si solo cae `vps-lab-vpn`, es el tramo hub → vps-lab (la tabla
+completa, en el [postmortem](postmortems/2026-12-09-corte-vpn.md#si-vuelve-a-pasar)).
 
 ## Problemas conocidos
 

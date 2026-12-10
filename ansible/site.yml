@@ -34,6 +34,12 @@
   roles:
     - wireguard_exit
 
+- name: 1e. Vigilante de red en la Pi y las VPS (registra qué tramo del camino cae y cuándo)
+  hosts: k3s_server:vps
+  become: true
+  roles:
+    - netwatch
+
 - name: 2. Servidor k3s (control plane) en la Raspberry Pi
   hosts: k3s_server
   become: true

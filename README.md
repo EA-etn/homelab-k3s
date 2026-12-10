@@ -107,6 +107,7 @@ These experiments ran on `v1.0-casa` (Pi + laptop). Repeating the node experimen
 | `docs/movil.md` | Managing the cluster from the phone: homelab VPN profile, `kubectl` and `k9s` in Termux, a revocable credential (Spanish) |
 | `docs/tls.md` | HTTPS with my own domain: cert-manager, Let's Encrypt (DNS-01 on Cloudflare) and a `*.lab` wildcard, VPN only (Spanish) |
 | `docs/runbooks/` | One runbook per alert: what it means and what to do (Spanish) |
+| `docs/postmortems/` | Real incidents, blameless: timeline, cause, what worked and the actions (Spanish) |
 
 ## Getting started
 

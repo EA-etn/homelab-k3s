@@ -14,3 +14,10 @@ firewall_extra_rules:
 # rompe algo, se ve primero en el worker, y no a la vez en el hub del que depende la VPN
 security_updates_list_time: "05:00"
 security_updates_upgrade_time: "05:30"
+
+# Vigilante de red (rol netwatch): el hub ve los dos lados de la VPN
+netwatch_targets:
+  - {name: internet, ip: 1.1.1.1}
+  - {name: vps-lab-publico, ip: "{{ hostvars['vps-lab'].ansible_host }}"}
+  - {name: pi-vpn, ip: "{{ hostvars['devops-lab'].wireguard_ip }}"}
+  - {name: vps-lab-vpn, ip: "{{ hostvars['vps-lab'].wireguard_ip }}"}
