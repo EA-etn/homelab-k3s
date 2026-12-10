@@ -1,53 +1,57 @@
-# NodoInalcanzable
+# 🌐 Un nodo no responde
 
-**Severidad:** warning (🟠, llega en silencio: la página sigue con la otra copia) · **Regla:** `platform/monitoring/nodes-alerts.yaml`
+`NodoInalcanzable` · 🟠 **aviso** (en silencio) · Regla: `platform/monitoring/nodes-alerts.yaml`
 
-## Qué significa
+## ⚡ En 10 segundos
 
-Prometheus no llega **ni al kubelet ni al node-exporter** de un nodo desde hace 3 minutos: el nodo
-está apagado o la red hacia él (la VPN wg0) está cortada. Si solo fallara uno de los dos, sería ese
-componente y no saltaría esta alerta.
+| | |
+|---|---|
+| 🌍 ¿La página está caída? | **Normalmente no**: la otra copia, en vps-lab, sigue atendiendo. El mensaje lo comprueba en el momento |
+| ⏱️ ¿Tengo que actuar ya? | **No.** Solo si además llega una alerta 🔴 de la página |
+| 🔁 ¿Se arregla sola? | **Casi siempre**: el 9 de diciembre, un corte de red de 2 h 18 min se resolvió solo ([postmortem](../postmortems/2026-12-09-corte-vpn.md)) |
 
-Mientras dure, Alertmanager **silencia sus consecuencias** (`TargetDown` de cada componente, kubelet,
-la API, CoreDNS, cert-manager sin métricas, pods sin réplica...): un solo mensaje en lugar de una
-docena. Las silenciadas no se pierden: si siguen activas cuando el nodo vuelve, avisan entonces.
+Mientras dure, las alertas que son consecuencia (TargetDown, kubelet, la API…) quedan en silencio:
+recibes **un mensaje al empezar y otro al terminar**. Esta alerta solo puede hablar de **la Pi**,
+porque Prometheus vive en vps-lab. Si cae vps-lab, avisa healthchecks.io ([guía](DeadMansSwitch.md)).
 
-Prometheus y Alertmanager viven en `vps-lab`, así que esta alerta solo puede hablar de **la Pi**.
-Si el que cae es `vps-lab`, avisa healthchecks.io ([DeadMansSwitch](DeadMansSwitch.md)).
+## 👉 Qué hacer
 
-## Impacto
-
-- **demo-api** sigue respondiendo con la réplica del otro nodo (mira el dashboard **demo-api · SLOs**).
-- Si el nodo caído es la Pi (control plane), **no se puede gestionar el clúster** desde fuera: ni
-  `kubectl` desde el PC ni ArgoCD aplican cambios hasta que vuelva.
-
-## Diagnóstico
-
-1. **¿El nodo está encendido?** Entra por SSH con la VPN, o mira la Pi en persona.
+1. **Nada por ahora.** Espera a ver si se resuelve sola.
+2. **Si dura más de 1 hora**, mira si la Pi está encendida (sus luces).
+3. **Si está encendida, el problema es la red.** Pregúntale a la caja negra qué tramo falla. Desde
+   casa:
    ```bash
-   ssh antonio@10.10.0.2 uptime
+   ssh raspberrypi journalctl -t netwatch --since today
    ```
-2. **Si está encendido, es la red.** El vigilante de red dice qué tramo falla, en cada máquina:
-   ```bash
-   ssh antonio@10.10.0.2 journalctl -t netwatch --since "-1h"
-   ```
-   | Lo que registra la Pi | Tramo que falla |
-   |---|---|
-   | `hub-publico` y `vps-lab-publico` CAÍDOS, `internet` ok | La ruta de casa a RackNerd (el `mtr` dice en qué salto) |
-   | Solo `hub-vpn` CAÍDO | WireGuard (`sudo wg show` en la Pi y en el hub) |
-   | Solo `vps-lab-vpn` CAÍDO | El tramo hub → vps-lab (mira también el registro del hub) |
-   | `router` CAÍDO | La red de casa |
-3. **Si no puedes entrar a la Pi** ni por la VPN: comprueba desde casa, sin VPN, si llegas a cada VPS
-   por su IP pública (`ping`, `mtr`).
+   | La caja negra dice | Qué falla | Qué hacer |
+   |---|---|---|
+   | `hub-publico` y `vps-lab-publico` CAÍDOS, `internet=ok` | La ruta de tu proveedor a RackNerd | Nada: es externo. Esperar |
+   | Solo `hub-vpn` CAÍDO | El túnel WireGuard | `sudo systemctl restart wg-quick@wg0` en la Pi |
+   | Solo `vps-lab-vpn` CAÍDO | El tramo hub → vps-lab | Mira la caja negra del hub (abajo) |
+   | `router` CAÍDO | La red de casa | Revisa el router y el cable |
 
-## Mitigación
+## ✅ Cómo sé que está arreglado
 
-- **Nodo apagado o colgado:** encenderlo o reiniciarlo. k3s arranca solo y los pods vuelven.
-- **Fallo de red externo** (ruta del proveedor o de RackNerd): no hay nada que reiniciar en el
-  homelab; la app sigue con la otra réplica. Esperar y documentar.
-- **WireGuard:** `sudo systemctl restart wg-quick@wg0` en la máquina afectada.
+Llega **✅ RESUELTO** con cuánto duró, y `kubectl get nodes` muestra los dos nodos `Ready`. Si fue un
+corte largo, escribe un postmortem ([ejemplo](../postmortems/2026-12-09-corte-vpn.md)).
 
-## Verificación
+<details>
+<summary>🔎 Para investigar más</summary>
 
-El mensaje ✅ RESUELTA llega a Telegram y `kubectl get nodes` muestra los dos nodos `Ready`. Si
-fue un corte real, escribe un postmortem (ejemplo: [2026-12-09](../postmortems/2026-12-09-corte-vpn.md)).
+### Qué mide exactamente
+Prometheus no llega **ni al kubelet ni al node-exporter** del mismo nodo (misma IP) durante
+3 minutos. Si solo fallara uno de los dos, sería ese componente y no saltaría.
+
+### Si la Pi está caída del todo
+No se puede gestionar el clúster (ni `kubectl` ni ArgoCD aplican cambios) hasta que vuelva. Las
+apps siguen funcionando en vps-lab. Al encenderla, k3s arranca solo.
+
+### La caja negra del otro lado
+En el hub (sin `sudo` si tu usuario está en el grupo `adm`):
+```bash
+ssh antonio@107.175.134.57 sudo journalctl -t netwatch --since today
+```
+Si no puedes entrar a la Pi ni por la VPN, comprueba desde casa, sin VPN, si llegas a cada VPS por
+su IP pública: `ping` y `mtr`.
+
+</details>

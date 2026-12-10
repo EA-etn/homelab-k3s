@@ -1,26 +1,32 @@
-# DemoApiErrorBudgetExhausted
+# 🌍 Se agotó el presupuesto de errores del mes
 
-**Severidad:** warning · **Regla:** `platform/monitoring/demo-api-slo.yaml` · **SLOs:** [docs/slo.md](../slo.md)
+`DemoApiErrorBudgetExhausted` · 🟠 **aviso** (en silencio) · Regla: `platform/monitoring/demo-api-slo.yaml` · SLOs: [docs/slo.md](../slo.md)
 
-## Qué significa
+## ⚡ En 10 segundos
 
-El presupuesto de errores de 30 días de un SLO está gastado: **el SLO está incumplido**.
-No describe un fallo actual (para eso están las alertas de burn rate), sino el balance del mes.
+| | |
+|---|---|
+| 🌍 ¿La página está caída? | **No necesariamente**: no habla de ahora, sino del balance de los últimos 30 días |
+| ⏱️ ¿Tengo que actuar ya? | **No es una caída**, pero ya no queda margen: el SLO del mes está incumplido |
+| 🔁 ¿Se arregla sola? | Sí, con el tiempo: los fallos antiguos van saliendo de la ventana de 30 días |
 
-## Qué hacer
+## 👉 Qué hacer
 
 Aplicar la [política de presupuesto de errores](../slo.md#política-de-presupuesto-de-errores):
 
-1. **Congelar los cambios no urgentes** en `demo-api` y en el clúster hasta que el presupuesto se
-   recupere (los fallos antiguos van saliendo de la ventana de 30 días).
-2. **Postmortem sin culpables** de los incidentes que gastaron el presupuesto:
-   - qué pasó y cuándo (dashboard **demo-api · SLOs**, rango de 30 días);
-   - por qué no se detectó o mitigó antes;
-   - acciones concretas, con responsable, para que no se repita.
-3. Dedicar el trabajo a **fiabilidad**: más réplicas, mejores tests E2E, alertas más tempranas.
-4. Si el SLO se incumple a menudo sin un fallo claro, quizá el objetivo no es realista para esta
-   infraestructura. Revisarlo es válido, pero debe ser una decisión explícita y documentada.
+1. **Congela los cambios arriesgados** en demo-api y en el clúster hasta que el presupuesto se recupere.
+2. **Escribe un postmortem** de lo que lo gastó ([ejemplo](../postmortems/2026-12-09-corte-vpn.md)):
+   qué pasó, por qué no se vio antes y qué cambia.
+3. **Dedica el trabajo a fiabilidad:** más réplicas, mejores tests, alertas más tempranas.
 
-## Verificación
+## ✅ Cómo sé que está arreglado
 
-El presupuesto restante vuelve a ser positivo y la alerta pasa a ✅ RESUELTA.
+El presupuesto restante vuelve a ser positivo (dashboard «demo-api · SLOs») y llega **✅ RESUELTO**.
+
+<details>
+<summary>🔎 Para investigar más</summary>
+
+Si el SLO se incumple a menudo sin un fallo claro, quizá el objetivo no es realista para esta
+infraestructura. Revisarlo es válido, pero como una decisión explícita y documentada en [docs/slo.md](../slo.md).
+
+</details>

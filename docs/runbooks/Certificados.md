@@ -1,50 +1,58 @@
-# Certificados HTTPS (cert-manager)
+# 🔒 Un certificado HTTPS no se renueva
 
-Alertas: `CertificateExpiringSoon`, `CertificateNotReady`, `CertManagerMetricsAbsent` (severidad warning).
+`CertificateExpiringSoon`, `CertificateNotReady`, `CertManagerMetricsAbsent` · 🟠 **aviso** (en silencio) · Regla: `platform/monitoring/certificates-alerts.yaml`
 
-## Qué significa
+## ⚡ En 10 segundos
 
-El certificado `*.lab.antoniocloud.dev` (Grafana y los demás servicios internos) dura 90 días y
-cert-manager lo renueva cuando le quedan 30. Si salta una de estas alertas, la renovación está
-fallando o nadie la vigila. **No hay prisa inmediata**: el certificado actual sigue valiendo (se
-avisa con 21 días de margen), pero hay que arreglarlo antes de que caduque.
+| | |
+|---|---|
+| 🌍 ¿La página está caída? | **No**: el certificado actual sigue valiendo |
+| ⏱️ ¿Tengo que actuar ya? | **No**, hay margen de semanas (avisa con 21 días por delante) |
+| 🔁 ¿Se arregla sola? | **No**: algo impide la renovación y hay que arreglarlo antes de que caduque |
 
-## Impacto
+Los certificados de Let's Encrypt duran 90 días y cert-manager los renueva cuando les quedan 30.
+Si caducan, el navegador muestra un aviso de seguridad.
 
-Ninguno mientras no caduque. Si caduca, el navegador mostrará un aviso al abrir Grafana: el
-servicio sigue funcionando, pero ya no es de confianza.
+## 👉 Qué hacer
 
-## Diagnóstico
+1. **Mira el error del último intento:**
+   ```bash
+   kubectl describe certificate -A | grep -A5 -i "message\|reason"
+   kubectl describe challenge -A
+   ```
+2. **Busca el error en esta tabla:**
+   | Error | Causa | Solución |
+   |---|---|---|
+   | `Authentication error` / `Invalid API token` | El token de Cloudflare caducó (dura 1 año) o se borró | Rótalo ([cómo](../tls.md#rotar-el-token-de-cloudflare-cada-año)) |
+   | `zone not found` | Al token le falta `Zone · Read` o la zona `antoniocloud.dev` | Edita el token en Cloudflare |
+   | `Waiting for DNS-01 challenge propagation` | El registro TXT aún no se ve | Espera unos minutos; si no avanza, borra en Cloudflare un `_acme-challenge` viejo |
+   | `rateLimited` / `too many certificates` | Demasiados intentos | Espera unas horas |
+3. **Si la alerta es `CertManagerMetricsAbsent`:** cert-manager está caído.
+   `kubectl -n cert-manager get pods` y mira la Application `cert-manager` en ArgoCD.
 
+## ✅ Cómo sé que está arreglado
+
+`kubectl get certificate -A` muestra `READY True` en todos, y llega **✅ RESUELTO**.
+
+<details>
+<summary>🔎 Para investigar más</summary>
+
+### Certificados del homelab
+| Certificado | Namespace | Para qué |
+|---|---|---|
+| `lab-wildcard` (`*.lab.antoniocloud.dev`) | `kube-system` | Grafana y los servicios internos (solo VPN) |
+| `demolab` (`demolab.antoniocloud.dev`) | `demo-api` | El origen de la página pública (Cloudflare *Full strict*) |
+
+### La cadena que crea cert-manager
 ```bash
-# Estado del certificado y del último intento
-kubectl -n kube-system get certificate lab-wildcard
-kubectl -n kube-system describe certificate lab-wildcard
-
-# La cadena que crea cert-manager: CertificateRequest → Order → Challenge
 kubectl get certificaterequest,order,challenge -A
-kubectl -n kube-system describe challenge    # aquí salen los errores de Cloudflare o de DNS
-
-# cert-manager funcionando
-kubectl -n cert-manager get pods
 kubectl -n cert-manager logs deploy/cert-manager --tail=50
 ```
 
-## Causas habituales
-
-| Síntoma | Causa | Solución |
-|---|---|---|
-| `Authentication error` / `Invalid API token` en el Challenge | El token de Cloudflare caducó (dura 1 año) o se borró | Rotarlo ([tls.md](../tls.md#rotar-el-token-de-cloudflare-cada-año)) |
-| `zone not found` / `could not find the zone` | Al token le falta `Zone · Read`, o no incluye `antoniocloud.dev` | Editar el token en Cloudflare |
-| El Challenge espera en `Waiting for DNS-01 challenge propagation` | El registro TXT aún no se ve desde los DNS públicos | Esperar unos minutos; si no avanza, revisar en Cloudflare que no haya un `_acme-challenge` viejo |
-| `CertManagerMetricsAbsent` | Pods de cert-manager caídos, o la Application `cert-manager` no está `Healthy` | `kubectl -n cert-manager get pods` y la Application en ArgoCD |
-| `too many certificates` / `rateLimited` | Demasiados intentos contra Let's Encrypt | Esperar (los límites se renuevan en horas o días) y probar cambios con el emisor `letsencrypt-staging` |
-
-## Forzar una renovación
-
-Cuando la causa esté arreglada:
-
+### Forzar una renovación (cuando la causa esté arreglada)
 ```bash
 kubectl -n kube-system delete secret lab-wildcard-tls   # cert-manager lo vuelve a pedir al momento
 kubectl -n kube-system get certificate lab-wildcard -w  # READY True en 1–2 min
 ```
+
+</details>
