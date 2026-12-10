@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Vigilante de red del homelab (ver: journalctl -t netwatch)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Environment=NETWATCH_INTERVAL={{ netwatch_interval }}
+ExecStart=/usr/local/bin/netwatch
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

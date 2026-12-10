@@ -13,6 +13,10 @@ conclusión**.
 | 4a | Apagar el PC (donde vive el monitoring) | ✅ healthchecks.io avisa desde fuera por Telegram y email |
 | 4b | Apagar la Pi (control plane) | ⚠️→✅ La entrada (Traefik) y el DNS (CoreDNS) solo vivían en la Pi: 0 % de peticiones y ninguna alerta. Tras el arreglo, `TargetDown` en 10 min y la app responde en parte |
 
+**Incidentes reales** (no provocados), con su postmortem:
+
+- [2026-12-09 · Corte de la VPN entre la Pi y vps-lab](postmortems/2026-12-09-corte-vpn.md): 2 h 18 min, causa externa; de ahí nace el vigilante de red `netwatch`
+
 ## 1 · Matar un pod con tráfico
 
 - **Hipótesis:** si borro un pod de `demo-api` mientras recibe tráfico, no se pierde ninguna petición

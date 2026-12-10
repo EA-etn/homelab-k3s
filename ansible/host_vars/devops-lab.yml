@@ -5,3 +5,14 @@ ansible_become_password: "{{ vault_become_password_pi }}"
 
 # IP en la red privada WireGuard (rol wireguard)
 wireguard_ip: 10.10.0.2
+
+# Vigilante de red (rol netwatch): un destino por tramo, de lo más cercano a lo más lejano.
+# Si cae hub-publico pero internet sigue bien, es la ruta de casa a RackNerd; si solo cae la VPN, es
+# WireGuard; si solo cae vps-lab-vpn, es el tramo hub → vps-lab.
+netwatch_targets:
+  - {name: router, ip: gateway}
+  - {name: internet, ip: 1.1.1.1}
+  - {name: hub-publico, ip: "{{ hostvars['vps-estable'].ansible_host }}"}
+  - {name: vps-lab-publico, ip: "{{ hostvars['vps-lab'].ansible_host }}"}
+  - {name: hub-vpn, ip: "{{ hostvars['vps-estable'].wireguard_ip }}"}
+  - {name: vps-lab-vpn, ip: "{{ hostvars['vps-lab'].wireguard_ip }}"}

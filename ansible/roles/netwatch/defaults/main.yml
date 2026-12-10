@@ -1,0 +1,6 @@
+# Cada cuántos segundos se comprueba la red
+netwatch_interval: 60
+
+# Destinos a vigilar, uno por tramo del camino: [{name: ..., ip: ...}]. "gateway" es el router de
+# la propia máquina. Cada máquina define los suyos en host_vars (están vacíos a propósito).
+netwatch_targets: []

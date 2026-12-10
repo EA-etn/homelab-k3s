@@ -1,0 +1,5 @@
+# {{ ansible_managed }}
+# Destinos de netwatch en {{ inventory_hostname }}: "nombre ip" (gateway = el router)
+{% for t in netwatch_targets %}
+{{ t.name }} {{ t.ip }}
+{% endfor %}
