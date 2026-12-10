@@ -98,6 +98,7 @@ Estos experimentos se hicieron sobre `v1.0-casa` (Pi + portátil). Lo siguiente 
 | `platform/access/` | La ServiceAccount del móvil (cluster-admin, revocable) |
 | `tests/slo/` | Tests unitarios de las reglas y alertas del SLO (`promtool`, en el CI) |
 | `tests/certificates/` | Tests unitarios de las alertas de certificados (`promtool`, en el CI) |
+| `tests/nodes/` | Tests unitarios de la alerta de causa raíz cuando un nodo no responde (`promtool`, en el CI) |
 | `tests/alertmanager/` | Validación de la configuración de Alertmanager, sus rutas y el mensaje de Telegram (`amtool`, en el CI) |
 | `docs/inventory.md` | Hardware, red y software instalado |
 | `docs/wireguard.md` | La VPN, el firewall de las VPS y el paso al clúster híbrido |

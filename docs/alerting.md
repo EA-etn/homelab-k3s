@@ -15,10 +15,17 @@ Prometheus ──alerta──▶ Alertmanager ──agrupa, silencia, enruta─�
 | `info` (p. ej. `DemoApiSingleNode`) | ❌ No | Informativas: se ven en Grafana y Alertmanager |
 | `Watchdog` | ❌ No (va a healthchecks.io) | Está siempre activa: es la señal de vida del [dead man's switch](#dead-mans-switch) |
 
-- **Agrupación:** alertas iguales del mismo namespace llegan en un solo mensaje (`group_by`).
+- **Agrupación:** alertas con el mismo nombre llegan en **un solo mensaje**, con una línea por cada
+  una (namespace, pod...): `TargetDown` en cinco namespaces es un mensaje, no cinco (`group_by: [alertname]`).
 - **Repetición:** si una alerta sigue activa, se recuerda cada 4 horas.
 - **Inhibición:** si salta una `critical`, no se avisa también de la `warning` del mismo problema.
   Si se quema rápido el presupuesto de un SLO, no se avisa también de la quema lenta.
+- **Causa raíz:** si un nodo no responde ([`NodoInalcanzable`](runbooks/NodoInalcanzable.md)), se
+  silencian sus consecuencias (`TargetDown`, kubelet, la API, CoreDNS, cert-manager sin métricas, pods
+  sin réplica...) mientras dure. Las alertas de los SLO de demo-api **nunca** se silencian: miden lo
+  que notan los usuarios. Las silenciadas no se pierden: si siguen activas cuando el nodo vuelve,
+  avisan entonces. Así, un corte como el del [9 de diciembre](postmortems/2026-12-09-corte-vpn.md)
+  pasa de más de una docena de avisos a **un mensaje al empezar y otro al terminar**.
 
 La configuración está en [`apps/monitoring.yaml`](../apps/monitoring.yaml) (sección `alertmanager`)
 y el CI la valida con `amtool` ([`tests/alertmanager/`](../tests/alertmanager)).

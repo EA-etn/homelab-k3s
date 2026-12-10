@@ -22,8 +22,26 @@ expect_route telegram alertname=DemoApiDown severity=critical
 expect_route telegram alertname=KubePodCrashLooping severity=warning namespace=demo-api
 expect_route healthchecks alertname=Watchdog severity=none
 expect_route null alertname=DemoApiSingleNode severity=info
+expect_route telegram alertname=NodoInalcanzable severity=critical node=devops-lab
 
-# Mensaje de ejemplo (una alerta activa y una resuelta)
-echo "--- Mensaje de Telegram de ejemplo:"
-amtool template render --template.glob=telegram.generated.tmpl \
-  --template.data=alerts.json --template.text='{{ template "telegram.homelab" . }}'
+# Inhibición: con NodoInalcanzable activa, las consecuencias del corte del 9 de diciembre quedan en
+# silencio (docs/postmortems/2026-12-09-corte-vpn.md), pero NUNCA las que miden a los usuarios
+inhibited=$(yq -r '.inhibit_rules[] | select(.source_matchers[0] == "alertname = \"NodoInalcanzable\"") | .target_matchers[0]' alertmanager.generated.yaml \
+  | sed -E 's/^alertname =~ "(.*)"$/\1/')
+[[ -n ${inhibited} ]] || { echo "FALLO: no encuentro la inhibición de NodoInalcanzable"; exit 1; }
+for a in TargetDown KubeletInstanceUnreachable KubeAPIInstanceUnreachable CertManagerMetricsAbsent; do
+  [[ $a =~ ^(${inhibited})$ ]] || { echo "FALLO: NodoInalcanzable debería silenciar ${a}"; exit 1; }
+  echo "ok: NodoInalcanzable silencia ${a}"
+done
+for a in DemoApiDown DemoApiErrorBudgetBurnFast DemoApiErrorBudgetBurnSlow NodoInalcanzable Watchdog; do
+  [[ $a =~ ^(${inhibited})$ ]] && { echo "FALLO: NodoInalcanzable NO debe silenciar ${a}"; exit 1; }
+  echo "ok: NodoInalcanzable no silencia ${a}"
+done
+
+# Mensajes de ejemplo: una alerta sola, y un grupo (mismo alertname en varios namespaces, uno resuelto)
+for data in alerts.json alerts-grupo.json; do
+  echo "--- Mensaje de Telegram de ejemplo (${data}):"
+  amtool template render --template.glob=telegram.generated.tmpl \
+    --template.data="${data}" --template.text='{{ template "telegram.homelab" . }}'
+  echo
+done

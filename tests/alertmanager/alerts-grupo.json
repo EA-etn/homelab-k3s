@@ -1,0 +1,37 @@
+{
+  "Status": "firing",
+  "CommonLabels": {"alertname": "TargetDown", "severity": "warning"},
+  "CommonAnnotations": {
+    "summary": "One or more targets are unreachable.",
+    "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
+  },
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {"alertname": "TargetDown", "severity": "warning", "namespace": "cert-manager", "job": "cert-manager"},
+      "Annotations": {
+        "summary": "One or more targets are unreachable.",
+        "description": "100% of the cert-manager/cert-manager targets in cert-manager namespace are down.",
+        "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
+      }
+    },
+    {
+      "Status": "firing",
+      "Labels": {"alertname": "TargetDown", "severity": "warning", "namespace": "kube-system", "job": "coredns"},
+      "Annotations": {
+        "summary": "One or more targets are unreachable.",
+        "description": "100% of the coredns/monitoring-kube-prometheus-coredns targets in kube-system namespace are down.",
+        "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
+      }
+    },
+    {
+      "Status": "resolved",
+      "Labels": {"alertname": "TargetDown", "severity": "warning", "namespace": "demo-api", "job": "demo-api"},
+      "Annotations": {
+        "summary": "One or more targets are unreachable.",
+        "description": "50% of the demo-api/demo-api targets in demo-api namespace are down.",
+        "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
+      }
+    }
+  ]
+}

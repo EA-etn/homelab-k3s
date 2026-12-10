@@ -77,7 +77,9 @@ spec:
               resolve_timeout: 5m
             route:
               receiver: telegram
-              group_by: [namespace, alertname]
+              # Un mensaje por tipo de alerta: TargetDown en cinco namespaces llega en uno solo, con una
+              # línea por namespace (antes, un mensaje por namespace)
+              group_by: [alertname]
               group_wait: 30s
               group_interval: 5m
               repeat_interval: 4h
@@ -108,6 +110,14 @@ spec:
               - source_matchers: ['alertname = "InfoInhibitor"']
                 target_matchers: ['severity = "info"']
                 equal: [namespace]
+              # Un nodo que no responde arrastra muchas alertas que solo son consecuencia: sus objetivos
+              # caídos, el kubelet, la API, CoreDNS, cert-manager sin métricas, pods sin réplica...
+              # Basta con avisar de la causa (NodoInalcanzable, platform/monitoring/nodes-alerts.yaml).
+              # Las silenciadas no se pierden: si siguen activas cuando el nodo vuelve, avisan entonces.
+              # Sin "equal": con dos nodos, mientras uno no responde casi todo lo demás es consecuencia.
+              - source_matchers: ['alertname = "NodoInalcanzable"']
+                target_matchers:
+                  - alertname =~ "TargetDown|KubeletDown|KubeletInstanceUnreachable|KubeAPIDown|KubeAPIInstanceUnreachable|KubeAPITerminatedRequests|KubeAggregatedAPIDown|KubeAggregatedAPIErrors|KubeClientErrors|KubeNodeNotReady|KubeNodeUnreachable|KubeProxyDown|KubeSchedulerDown|KubeControllerManagerDown|CoreDNSDown|NodeExporterDown|KubeStateMetricsListErrors|KubeStateMetricsWatchErrors|KubePodNotReady|KubeContainerWaiting|KubeDeploymentReplicasMismatch|KubeDeploymentRolloutStuck|KubeStatefulSetReplicasMismatch|KubeDaemonSetRolloutStuck|KubeDaemonSetMisScheduled|CertManagerMetricsAbsent|PrometheusOperatorSyncFailed"
               - target_matchers: ['alertname = "InfoInhibitor"']
             receivers:
               - name: "null"
@@ -126,20 +136,26 @@ spec:
               - /etc/alertmanager/config/*.tmpl
           templateFiles:
             telegram.tmpl: |-
+              {{/* Un mensaje por grupo (mismo alertname). La cabecera y el resumen van una vez; debajo,
+                   una línea por cada alerta del grupo (namespace, pod...). Con una sola alerta, queda
+                   como siempre. */}}
               {{ define "telegram.homelab" -}}
+              {{ $n := len .Alerts -}}
+              {{ if eq .Status "resolved" }}✅ <b>RESUELTA</b>{{ else if eq .CommonLabels.severity "critical" }}🔴 <b>CRÍTICA</b>{{ else }}🟠 <b>AVISO</b>{{ end }} · <code>{{ .CommonLabels.alertname }}</code>{{ with .CommonLabels.slo }} · SLO {{ . }}{{ end }}{{ if gt $n 1 }} · {{ $n }} afectados{{ end }}
+              {{ with .CommonAnnotations.summary }}<b>{{ . | html }}</b>
+              {{ end -}}
               {{ range .Alerts -}}
               {{ $a := . -}}
-              {{ if eq .Status "resolved" }}✅ <b>RESUELTA</b>{{ else if eq .Labels.severity "critical" }}🔴 <b>CRÍTICA</b>{{ else }}🟠 <b>AVISO</b>{{ end }} · <code>{{ .Labels.alertname }}</code>{{ with .Labels.slo }} · SLO {{ . }}{{ end }}
-              {{ with .Annotations.summary }}<b>{{ . | html }}</b>
-              {{ end -}}
-              {{ with .Annotations.description }}{{ . | reReplaceAll " on cluster \\." "." | html }}
-              {{ end -}}
+              {{ if gt $n 1 }}{{ if eq .Status "resolved" }}✅ {{ else }}• {{ end }}{{ end -}}
+              {{ if not $.CommonAnnotations.summary }}{{ with .Annotations.summary }}<b>{{ . | html }}</b> {{ end }}{{ end -}}
+              {{ with .Annotations.description }}{{ . | reReplaceAll " on cluster \\." "." | html }}{{ end }}
               {{ with .Labels.namespace }}📦 {{ . }}{{ with $a.Labels.deployment }} · {{ . }}{{ end }}{{ with $a.Labels.pod }}{{ if not (match "kube-state-metrics" .) }} · {{ . }}{{ end }}{{ end }}
               {{ end -}}
-              {{ with .Annotations.runbook_url }}📖 <a href="{{ . }}">Runbook: qué hacer</a>
-              {{ end }}
+              {{ if not $.CommonAnnotations.runbook_url }}{{ with .Annotations.runbook_url }}📖 <a href="{{ . }}">Runbook: qué hacer</a>
+              {{ end }}{{ end -}}
               {{ end -}}
-              {{ end }}
+              {{ with .CommonAnnotations.runbook_url }}📖 <a href="{{ . }}">Runbook: qué hacer</a>{{ end }}
+              {{- end }}
 
         kube-state-metrics:
           nodeSelector: {homelab/role: worker}

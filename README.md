@@ -98,6 +98,7 @@ These experiments ran on `v1.0-casa` (Pi + laptop). Repeating the node experimen
 | `platform/access/` | The phone's ServiceAccount (cluster-admin, revocable) |
 | `tests/slo/` | Unit tests for the SLO rules and alerts (`promtool`, run in CI) |
 | `tests/certificates/` | Unit tests for the certificate alerts (`promtool`, run in CI) |
+| `tests/nodes/` | Unit tests for the root-cause alert when a node stops answering (`promtool`, run in CI) |
 | `tests/alertmanager/` | Alertmanager config, routing and Telegram message checks (`amtool`, run in CI) |
 | `docs/inventory.md` | Hardware, network and installed software |
 | `docs/wireguard.md` | The VPN, the VPS firewall and the move to the hybrid cluster (Spanish) |
