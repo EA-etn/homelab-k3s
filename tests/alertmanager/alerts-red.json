@@ -1,0 +1,39 @@
+{
+  "Status": "firing",
+  "CommonLabels": {
+    "alertname": "NodoInalcanzable",
+    "severity": "warning",
+    "categoria": "red",
+    "node": "devops-lab",
+    "ip": "10.10.0.2"
+  },
+  "CommonAnnotations": {
+    "summary": "El nodo devops-lab no responde",
+    "description": "Prometheus no llega ni a su kubelet ni a su node-exporter (10.10.0.2) desde hace 3 minutos. Está apagado o la red (VPN) hacia él está cortada. Las alertas que son consecuencia quedan en silencio mientras dure.",
+    "pagina": "✅ Funcionando (1 de 2 copias activas)",
+    "urgencia": "No: la página sigue con la otra copia. Si llega una alerta 🔴 de la página, entonces sí",
+    "accion": "nada por ahora. Si dura más de 1 hora, mira la caja negra: ssh raspberrypi y journalctl -t netwatch --since today",
+    "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/NodoInalcanzable.md"
+  },
+  "Alerts": [
+    {
+      "Status": "firing",
+      "StartsAt": "2026-12-09T19:55:42Z",
+      "Labels": {
+        "alertname": "NodoInalcanzable",
+        "severity": "warning",
+        "categoria": "red",
+        "node": "devops-lab",
+        "ip": "10.10.0.2"
+      },
+      "Annotations": {
+        "summary": "El nodo devops-lab no responde",
+        "description": "Prometheus no llega ni a su kubelet ni a su node-exporter (10.10.0.2) desde hace 3 minutos. Está apagado o la red (VPN) hacia él está cortada. Las alertas que son consecuencia quedan en silencio mientras dure.",
+        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "urgencia": "No: la página sigue con la otra copia. Si llega una alerta 🔴 de la página, entonces sí",
+        "accion": "nada por ahora. Si dura más de 1 hora, mira la caja negra: ssh raspberrypi y journalctl -t netwatch --since today",
+        "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/NodoInalcanzable.md"
+      }
+    }
+  ]
+}

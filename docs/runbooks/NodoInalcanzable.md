@@ -1,6 +1,6 @@
 # NodoInalcanzable
 
-**Severidad:** critical · **Regla:** `platform/monitoring/nodes-alerts.yaml`
+**Severidad:** warning (🟠, llega en silencio: la página sigue con la otra copia) · **Regla:** `platform/monitoring/nodes-alerts.yaml`
 
 ## Qué significa
 

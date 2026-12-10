@@ -32,6 +32,137 @@ spec:
             kubeSchedulerAlerting: false
             kubeSchedulerRecording: false
             windows: false
+          # Mensajes en español (docs/alerting.md): las alertas estándar más comunes, traducidas en su
+          # origen. Mismos campos que las propias: summary, description, urgencia y accion. Las que no
+          # están aquí llegan en inglés, marcadas con 🤖 en el mensaje de Telegram.
+          additionalRuleAnnotations:
+            TargetDown:
+              summary: 'Prometheus no puede leer las métricas de {{ $labels.job }}'
+              description: '{{ printf "%.0f" $value }} % de los objetivos de {{ $labels.job }} en {{ $labels.namespace }} no responden.'
+              urgencia: 'No: solo faltan métricas, la página no se ve afectada'
+              accion: 'mira si su pod está Running: kubectl -n {{ $labels.namespace }} get pods'
+            KubePodCrashLooping:
+              summary: 'Un pod está en CrashLoopBackOff (se reinicia una y otra vez)'
+              description: '{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) no consigue arrancar.'
+              urgencia: 'Depende: si es demo-api, la otra copia sigue atendiendo'
+              accion: 'mira por qué falla: kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} --previous'
+            KubePodNotReady:
+              summary: 'Un pod lleva 15 minutos sin estar Ready'
+              description: '{{ $labels.namespace }}/{{ $labels.pod }} está arrancado pero no recibe tráfico.'
+              urgencia: 'No, salvo que sea la única copia'
+              accion: 'mira los Events del final: kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}'
+            KubeDeploymentReplicasMismatch:
+              summary: 'Un deployment no tiene todas sus réplicas'
+              description: '{{ $labels.namespace }}/{{ $labels.deployment }} lleva 15 minutos con menos réplicas de las que debería.'
+              urgencia: 'No, mientras quede al menos una réplica'
+              accion: 'busca pods en Pending o CrashLoopBackOff: kubectl -n {{ $labels.namespace }} get pods'
+            KubeDeploymentRolloutStuck:
+              summary: 'Un despliegue se ha quedado atascado'
+              description: 'El rollout de {{ $labels.namespace }}/{{ $labels.deployment }} no avanza.'
+              urgencia: 'No: siguen activas las réplicas de la versión anterior'
+              accion: 'kubectl -n {{ $labels.namespace }} rollout status deploy/{{ $labels.deployment }}. Si la imagen nueva falla, vuelve atrás con git revert'
+            KubeStatefulSetReplicasMismatch:
+              summary: 'Un statefulset no tiene todas sus réplicas'
+              description: '{{ $labels.namespace }}/{{ $labels.statefulset }} lleva 15 minutos con menos réplicas de las que debería.'
+              urgencia: 'No, salvo que sea Prometheus o Alertmanager'
+              accion: 'kubectl -n {{ $labels.namespace }} get pods'
+            KubeDaemonSetRolloutStuck:
+              summary: 'Un daemonset no termina de desplegarse'
+              description: '{{ $labels.namespace }}/{{ $labels.daemonset }} no está en todos los nodos.'
+              urgencia: 'No'
+              accion: 'mira en qué nodo falta: kubectl -n {{ $labels.namespace }} get pods -o wide'
+            KubeContainerWaiting:
+              summary: 'Un contenedor lleva 1 hora esperando para arrancar'
+              description: '{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}): {{ $labels.reason }}.'
+              urgencia: 'No'
+              accion: 'kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}. Suele ser una imagen que no existe (ImagePullBackOff)'
+            KubeJobFailed:
+              summary: 'Un job ha fallado'
+              description: '{{ $labels.namespace }}/{{ $labels.job_name }} no terminó bien.'
+              urgencia: 'No'
+              accion: 'kubectl -n {{ $labels.namespace }} logs job/{{ $labels.job_name }}. Bórralo cuando lo hayas revisado'
+            KubeNodeNotReady:
+              summary: 'El nodo {{ $labels.node }} no está Ready'
+              description: 'Kubernetes lleva 15 minutos sin poder usar {{ $labels.node }}.'
+              urgencia: 'No, mientras el otro nodo atienda la página'
+              accion: 'mira las Conditions: kubectl describe node {{ $labels.node }}'
+            KubeNodeUnreachable:
+              summary: 'El nodo {{ $labels.node }} es inalcanzable'
+              description: 'Kubernetes ha marcado {{ $labels.node }} como inalcanzable.'
+              urgencia: 'No, mientras el otro nodo atienda la página'
+              accion: 'mira si está encendido y la caja negra de la red: journalctl -t netwatch --since today'
+            KubeletDown:
+              summary: 'Prometheus no encuentra ningún kubelet'
+              description: 'Los kubelet desaparecieron de Prometheus: suele ser la red hacia la Pi o el propio Prometheus.'
+              urgencia: 'Mira primero si la página responde'
+              accion: 'kubectl get nodes'
+            KubeletInstanceUnreachable:
+              summary: 'Prometheus no llega al kubelet de {{ $labels.node }}'
+              description: '{{ $labels.instance }} lleva más de 15 minutos sin responder.'
+              urgencia: 'No, mientras el otro nodo atienda la página'
+              accion: 'mira si el nodo está encendido y la caja negra de la red: journalctl -t netwatch --since today'
+            KubeAPIDown:
+              summary: 'Prometheus no llega a la API de Kubernetes (en la Pi)'
+              description: 'Sin la API no se pueden aplicar cambios al clúster. Las apps siguen funcionando.'
+              urgencia: 'No para la página, que sigue funcionando'
+              accion: 'mira si la Pi está encendida y la caja negra de la red: journalctl -t netwatch --since today'
+            KubeAPIInstanceUnreachable:
+              summary: 'Prometheus no llega a la API de Kubernetes'
+              description: '{{ $labels.instance }} lleva más de 15 minutos sin responder.'
+              urgencia: 'No para la página, que sigue funcionando'
+              accion: 'mira si la Pi está encendida y la caja negra de la red: journalctl -t netwatch --since today'
+            NodeFilesystemSpaceFillingUp:
+              summary: 'El disco de {{ $labels.instance }} se está llenando'
+              description: 'Queda un {{ printf "%.0f" $value }} % libre en {{ $labels.mountpoint }} y, al ritmo actual, se llenará pronto.'
+              urgencia: 'Pronto: si se llena, los pods de ese nodo fallan'
+              accion: 'mira qué ocupa espacio en esa máquina: sudo du -xh / --max-depth=2 | sort -h | tail'
+            NodeFilesystemAlmostOutOfSpace:
+              summary: 'Al disco de {{ $labels.instance }} le queda poco espacio'
+              description: 'Solo queda un {{ printf "%.0f" $value }} % libre en {{ $labels.mountpoint }}.'
+              urgencia: 'Pronto: si se llena, los pods de ese nodo fallan'
+              accion: 'mira qué ocupa espacio en esa máquina: sudo du -xh / --max-depth=2 | sort -h | tail'
+            KubePersistentVolumeFillingUp:
+              summary: 'Un volumen se está llenando'
+              description: '{{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }}: queda un {{ $value | humanizePercentage }} libre.'
+              urgencia: 'Pronto: si es el de Prometheus, deja de guardar métricas'
+              accion: 'kubectl -n {{ $labels.namespace }} get pvc. Amplía el volumen o reduce la retención'
+            KubeMemoryOvercommit:
+              summary: 'Si cae un nodo, no habría memoria para todos los pods'
+              description: 'Las reservas de memoria (requests) de los pods no caben en un solo nodo.'
+              urgencia: 'No, es un aviso de capacidad'
+              accion: 'revisa los requests de memoria: kubectl describe nodes (sección Allocated resources)'
+            KubeCPUOvercommit:
+              summary: 'Si cae un nodo, no habría CPU para todos los pods'
+              description: 'Las reservas de CPU (requests) de los pods no caben en un solo nodo.'
+              urgencia: 'No, es un aviso de capacidad'
+              accion: 'revisa los requests de CPU: kubectl describe nodes (sección Allocated resources)'
+            NodeMemoryHighUtilization:
+              summary: '{{ $labels.instance }} se está quedando sin memoria'
+              description: 'Usa el {{ printf "%.0f" $value }} % de la memoria.'
+              urgencia: 'No, salvo que siga subiendo'
+              accion: 'mira qué consume más: kubectl top pods -A --sort-by=memory'
+            NodeClockNotSynchronising:
+              summary: 'El reloj de {{ $labels.instance }} no está sincronizado'
+              description: 'NTP no consigue sincronizar la hora.'
+              urgencia: 'No'
+              accion: 'en esa máquina: timedatectl status'
+          # Todas las alertas estándar dicen si la página está bien, comprobado en el momento (cuántas
+          # copias de demo-api responden). Se escribe una vez (&pagina) y se reutiliza en cada grupo.
+          additionalRuleGroupAnnotations:
+            alertmanager: &pagina
+              pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+            configReloaders: *pagina
+            general: *pagina
+            kubeApiserverSlos: *pagina
+            kubeStateMetrics: *pagina
+            kubernetesApps: *pagina
+            kubernetesResources: *pagina
+            kubernetesStorage: *pagina
+            kubernetesSystem: *pagina
+            network: *pagina
+            nodeExporterAlerting: *pagina
+            prometheus: *pagina
+            prometheusOperator: *pagina
 
         prometheusOperator:
           nodeSelector: {homelab/role: worker}
@@ -75,8 +206,11 @@ spec:
           config:
             global:
               resolve_timeout: 5m
+            # Dos niveles de sonido (docs/alerting.md):
+            #   🔴 la página está caída o en riesgo (critical de categoría "pagina") → el móvil SUENA
+            #   🟠 todo lo demás, y los ✅ resueltos de lo demás → llega EN SILENCIO (se ve, no suena)
             route:
-              receiver: telegram
+              receiver: telegram-silencio
               # Un mensaje por tipo de alerta: TargetDown en cinco namespaces llega en uno solo, con una
               # línea por namespace (antes, un mensaje por namespace)
               group_by: [alertname]
@@ -95,6 +229,10 @@ spec:
                 - {receiver: "null", matchers: ['alertname = "InfoInhibitor"']}
                 # Las de severidad info son informativas: se ven en Grafana, sin mensaje
                 - {receiver: "null", matchers: ['severity = "info"']}
+                # 🔴 Solo suena lo que pone en riesgo la página: DemoApiDown y la quema rápida del SLO.
+                # Su ✅ también suena: si te despertó la caída, te avisa de que ya volvió
+                - receiver: telegram-urgente
+                  matchers: ['categoria = "pagina"', 'severity = "critical"']
             # Si salta una crítica, no avisar también de la warning o info del mismo problema
             inhibit_rules:
               - source_matchers: ['severity = "critical"']
@@ -125,36 +263,73 @@ spec:
                 webhook_configs:
                   - url_file: /etc/alertmanager/secrets/alertmanager-healthchecks/url
                     send_resolved: false
-              - name: telegram
+              - name: telegram-urgente
                 telegram_configs:
                   - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot-token
                     chat_id_file: /etc/alertmanager/secrets/alertmanager-telegram/chat-id
                     parse_mode: HTML
                     message: '{{ template "telegram.homelab" . }}'
                     send_resolved: true
+              # Igual, pero sin sonido ni vibración: el mensaje llega y se ve, no interrumpe
+              - name: telegram-silencio
+                telegram_configs:
+                  - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot-token
+                    chat_id_file: /etc/alertmanager/secrets/alertmanager-telegram/chat-id
+                    parse_mode: HTML
+                    message: '{{ template "telegram.homelab" . }}'
+                    send_resolved: true
+                    disable_notifications: true
             templates:
               - /etc/alertmanager/config/*.tmpl
           templateFiles:
             telegram.tmpl: |-
-              {{/* Un mensaje por grupo (mismo alertname). La cabecera y el resumen van una vez; debajo,
-                   una línea por cada alerta del grupo (namespace, pod...). Con una sola alerta, queda
-                   como siempre. */}}
+              {{/* Mensaje de Telegram (docs/alerting.md). Responde a tres preguntas: ¿la página está
+                   bien? ¿es urgente? ¿qué hago? Un mensaje por grupo (mismo alertname): la cabecera y
+                   lo común van una vez, y debajo una línea por cada alerta. */}}
+
+              {{/* Tipo de problema: la etiqueta "categoria" de las alertas propias o, en las estándar,
+                   deducido del nombre */}}
+              {{ define "homelab.categoria" -}}
+              {{ $c := .Labels.categoria -}}{{ $n := .Labels.alertname -}}
+              {{ if eq $c "pagina" }}🌍 Página web
+              {{- else if eq $c "red" }}🌐 Red
+              {{- else if or (eq $c "certificado") (match "^(Certificate|CertManager)" $n) }}🔒 Certificado
+              {{- else if match "Filesystem|PersistentVolume|Disk" $n }}💾 Disco
+              {{- else if match "^Kube(Pod|Deployment|StatefulSet|DaemonSet|Container|Job|CronJob|Hpa)" $n }}📦 App
+              {{- else if match "^(Node|KubeNode|Kubelet|KubeAPI|KubeClient|KubeVersion|KubeMemory|KubeCPU|KubeQuota|KubeAggregated|CPUThrottling)" $n }}🖥️ Servidor
+              {{- else }}📊 Monitorización{{ end }}
+              {{- end }}
+
               {{ define "telegram.homelab" -}}
               {{ $n := len .Alerts -}}
-              {{ if eq .Status "resolved" }}✅ <b>RESUELTA</b>{{ else if eq .CommonLabels.severity "critical" }}🔴 <b>CRÍTICA</b>{{ else }}🟠 <b>AVISO</b>{{ end }} · <code>{{ .CommonLabels.alertname }}</code>{{ with .CommonLabels.slo }} · SLO {{ . }}{{ end }}{{ if gt $n 1 }} · {{ $n }} afectados{{ end }}
-              {{ with .CommonAnnotations.summary }}<b>{{ . | html }}</b>
+              {{ $p := index .Alerts 0 -}}
+              {{ if eq .Status "resolved" }}✅ <b>RESUELTO</b>{{ else if and (eq .CommonLabels.severity "critical") (eq .CommonLabels.categoria "pagina") }}🔴 <b>URGENTE</b>{{ else }}🟠 <b>AVISO</b>{{ end }} · {{ template "homelab.categoria" $p }}{{ if gt $n 1 }} · {{ $n }} afectados{{ end }}
+              {{ if eq $n 1 -}}
+              {{/* Una sola alerta: título y detalle. Resuelta: el problema tachado y cuánto duró */ -}}
+              {{ if eq .Status "resolved" -}}
+              <s>{{ $p.Annotations.summary | html }}</s>
+              ⏱️ Duró {{ humanizeDuration ($p.EndsAt.Sub $p.StartsAt).Seconds }}
+              {{ else -}}
+              <b>{{ $p.Annotations.summary | html }}</b>
+              {{ with $p.Annotations.description }}{{ . | reReplaceAll " on cluster \\." "." | html }}
               {{ end -}}
+              {{ end -}}
+              {{ else -}}
+              {{/* Varias: una línea corta por alerta (• activa, ✅ ya resuelta) */ -}}
               {{ range .Alerts -}}
-              {{ $a := . -}}
-              {{ if gt $n 1 }}{{ if eq .Status "resolved" }}✅ {{ else }}• {{ end }}{{ end -}}
-              {{ if not $.CommonAnnotations.summary }}{{ with .Annotations.summary }}<b>{{ . | html }}</b> {{ end }}{{ end -}}
-              {{ with .Annotations.description }}{{ . | reReplaceAll " on cluster \\." "." | html }}{{ end }}
-              {{ with .Labels.namespace }}📦 {{ . }}{{ with $a.Labels.deployment }} · {{ . }}{{ end }}{{ with $a.Labels.pod }}{{ if not (match "kube-state-metrics" .) }} · {{ . }}{{ end }}{{ end }}
+              {{ if eq .Status "resolved" }}✅ <s>{{ .Annotations.summary | html }}</s>{{ else }}• {{ .Annotations.summary | html }}{{ end }}
               {{ end -}}
-              {{ if not $.CommonAnnotations.runbook_url }}{{ with .Annotations.runbook_url }}📖 <a href="{{ . }}">Runbook: qué hacer</a>
-              {{ end }}{{ end -}}
               {{ end -}}
-              {{ with .CommonAnnotations.runbook_url }}📖 <a href="{{ . }}">Runbook: qué hacer</a>{{ end }}
+              {{ if ne .Status "resolved" -}}
+              {{ with $p.Annotations.pagina }}🌍 <b>Página web:</b> {{ . | html }}
+              {{ end -}}
+              {{ with $p.Annotations.urgencia }}⏱️ <b>¿Urgente?</b> {{ . | html }}
+              {{ end -}}
+              {{ with $p.Annotations.accion }}👉 <b>Qué hacer:</b> {{ . | html }}
+              {{ else }}🤖 Alerta estándar de Kubernetes (en inglés)
+              {{ end -}}
+              {{ with $p.Annotations.runbook_url }}📖 <a href="{{ . }}">Guía rápida</a>{{ end }}
+              {{- end }}
               {{- end }}
 
         kube-state-metrics:

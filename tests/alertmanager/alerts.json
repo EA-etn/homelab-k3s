@@ -1,29 +1,33 @@
 {
   "Status": "firing",
   "CommonLabels": {
-    "alertname": "DemoApiErrorBudgetBurnFast",
+    "alertname": "DemoApiDown",
     "severity": "critical",
-    "service": "demo-api",
-    "slo": "disponibilidad"
+    "categoria": "pagina"
   },
   "CommonAnnotations": {
-    "summary": "demo-api gasta muy rápido el presupuesto del SLO de disponibilidad",
-    "description": "A este ritmo el presupuesto de errores de 30 días se agota en menos de 5 días (2 % en 1 hora o 5 % en 6 horas). Hay que actuar ya.",
-    "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiErrorBudgetBurnFast.md"
+    "summary": "demolab no responde",
+    "description": "Ninguna copia de demo-api responde a Prometheus desde hace 2 minutos.",
+    "pagina": "❌ Caída (0 de 2 copias activas)",
+    "urgencia": "Sí: los visitantes ven un error",
+    "accion": "mira en ArgoCD si hubo un despliegue reciente y, si es así, vuelve a la versión anterior (git revert)",
+    "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiDown.md"
   },
   "Alerts": [
     {
       "Status": "firing",
       "Labels": {
-        "alertname": "DemoApiErrorBudgetBurnFast",
+        "alertname": "DemoApiDown",
         "severity": "critical",
-        "service": "demo-api",
-        "slo": "disponibilidad"
+        "categoria": "pagina"
       },
       "Annotations": {
-        "summary": "demo-api gasta muy rápido el presupuesto del SLO de disponibilidad",
-        "description": "A este ritmo el presupuesto de errores de 30 días se agota en menos de 5 días (2 % en 1 hora o 5 % en 6 horas). Hay que actuar ya.",
-        "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiErrorBudgetBurnFast.md"
+        "summary": "demolab no responde",
+        "description": "Ninguna copia de demo-api responde a Prometheus desde hace 2 minutos.",
+        "pagina": "❌ Caída (0 de 2 copias activas)",
+        "urgencia": "Sí: los visitantes ven un error",
+        "accion": "mira en ArgoCD si hubo un despliegue reciente y, si es así, vuelve a la versión anterior (git revert)",
+        "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiDown.md"
       }
     }
   ]

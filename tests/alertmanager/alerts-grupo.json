@@ -1,35 +1,63 @@
 {
   "Status": "firing",
-  "CommonLabels": {"alertname": "TargetDown", "severity": "warning"},
+  "CommonLabels": {
+    "alertname": "TargetDown",
+    "severity": "warning"
+  },
   "CommonAnnotations": {
-    "summary": "One or more targets are unreachable.",
+    "pagina": "✅ Funcionando (1 de 2 copias activas)",
+    "urgencia": "No: solo faltan métricas, la página no se ve afectada",
     "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
   },
   "Alerts": [
     {
       "Status": "firing",
-      "Labels": {"alertname": "TargetDown", "severity": "warning", "namespace": "cert-manager", "job": "cert-manager"},
+      "Labels": {
+        "alertname": "TargetDown",
+        "severity": "warning",
+        "namespace": "cert-manager",
+        "job": "cert-manager"
+      },
       "Annotations": {
-        "summary": "One or more targets are unreachable.",
-        "description": "100% of the cert-manager/cert-manager targets in cert-manager namespace are down.",
+        "summary": "Prometheus no puede leer las métricas de cert-manager",
+        "description": "100 % de los objetivos de cert-manager en cert-manager no responden.",
+        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "urgencia": "No: solo faltan métricas, la página no se ve afectada",
+        "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
       }
     },
     {
       "Status": "firing",
-      "Labels": {"alertname": "TargetDown", "severity": "warning", "namespace": "kube-system", "job": "coredns"},
+      "Labels": {
+        "alertname": "TargetDown",
+        "severity": "warning",
+        "namespace": "kube-system",
+        "job": "coredns"
+      },
       "Annotations": {
-        "summary": "One or more targets are unreachable.",
-        "description": "100% of the coredns/monitoring-kube-prometheus-coredns targets in kube-system namespace are down.",
+        "summary": "Prometheus no puede leer las métricas de coredns",
+        "description": "100 % de los objetivos de coredns en kube-system no responden.",
+        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "urgencia": "No: solo faltan métricas, la página no se ve afectada",
+        "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
       }
     },
     {
       "Status": "resolved",
-      "Labels": {"alertname": "TargetDown", "severity": "warning", "namespace": "demo-api", "job": "demo-api"},
+      "Labels": {
+        "alertname": "TargetDown",
+        "severity": "warning",
+        "namespace": "demo-api",
+        "job": "demo-api"
+      },
       "Annotations": {
-        "summary": "One or more targets are unreachable.",
-        "description": "50% of the demo-api/demo-api targets in demo-api namespace are down.",
+        "summary": "Prometheus no puede leer las métricas de demo-api",
+        "description": "50 % de los objetivos de demo-api en demo-api no responden.",
+        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "urgencia": "No: solo faltan métricas, la página no se ve afectada",
+        "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
       }
     }

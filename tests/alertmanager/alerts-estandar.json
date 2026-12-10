@@ -1,0 +1,30 @@
+{
+  "Status": "firing",
+  "CommonLabels": {
+    "alertname": "PrometheusRuleFailures",
+    "severity": "critical",
+    "namespace": "monitoring"
+  },
+  "CommonAnnotations": {
+    "summary": "Prometheus is failing rule evaluations.",
+    "description": "Prometheus monitoring/prometheus-0 has failed to evaluate 3 rules in the last 5m.",
+    "pagina": "✅ Funcionando (1 de 2 copias activas)",
+    "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/prometheus/prometheusrulefailures"
+  },
+  "Alerts": [
+    {
+      "Status": "firing",
+      "Labels": {
+        "alertname": "PrometheusRuleFailures",
+        "severity": "critical",
+        "namespace": "monitoring"
+      },
+      "Annotations": {
+        "summary": "Prometheus is failing rule evaluations.",
+        "description": "Prometheus monitoring/prometheus-0 has failed to evaluate 3 rules in the last 5m.",
+        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/prometheus/prometheusrulefailures"
+      }
+    }
+  ]
+}

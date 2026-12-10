@@ -16,25 +16,34 @@ spec:
         - alert: CertificateExpiringSoon
           expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 21 * 24 * 3600
           for: 1h
-          labels: {severity: warning}
+          labels: {severity: warning, categoria: certificado}
           annotations:
             runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
             summary: El certificado {{ $labels.name }} caduca en {{ $value | humanizeDuration }}
             description: cert-manager debía haberlo renovado cuando le quedaban 30 días. La renovación está fallando.
+            pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+            urgencia: No, hay margen de semanas
+            accion: "mira por qué falla la renovación: kubectl describe certificate -A (suele ser el token de Cloudflare)"
         - alert: CertificateNotReady
           expr: max by (namespace, name) (certmanager_certificate_ready_status{condition="False"}) == 1
           for: 1h
-          labels: {severity: warning}
+          labels: {severity: warning, categoria: certificado}
           annotations:
             runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
             summary: El certificado {{ $labels.name }} no está listo
             description: cert-manager no consigue emitirlo o renovarlo desde hace 1 hora.
+            pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+            urgencia: No, mientras el certificado actual siga vigente
+            accion: "mira por qué falla: kubectl describe certificate -A (suele ser el token de Cloudflare)"
         # Si cert-manager se cae, sus métricas desaparecen y las dos alertas de arriba no pueden saltar
         - alert: CertManagerMetricsAbsent
           expr: absent(certmanager_certificate_expiration_timestamp_seconds)
           for: 30m
-          labels: {severity: warning}
+          labels: {severity: warning, categoria: certificado}
           annotations:
             runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
             summary: cert-manager no envía métricas
             description: Prometheus no ve ningún certificado desde hace 30 minutos. Sin métricas, nadie vigila las renovaciones.
+            pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+            urgencia: No, pero nadie vigila las renovaciones mientras dure
+            accion: "comprueba que cert-manager está Running: kubectl -n cert-manager get pods"
