@@ -131,19 +131,34 @@ Como el de Telegram, este Secret debe existir **antes** de desplegar la configur
 
 ## Probarlo
 
-Envía una alerta de prueba directamente a Alertmanager:
+Envía alertas de prueba directamente a Alertmanager, una de cada nivel, para oír la diferencia:
 
 ```bash
 kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-alertmanager 9093 &
+```
+
+🟠 **En silencio** (llega sin sonido):
+```bash
 curl -s -XPOST localhost:9093/api/v2/alerts -H 'Content-Type: application/json' -d '[{
-  "labels": {"alertname": "PruebaTelegram", "severity": "warning", "namespace": "monitoring"},
-  "annotations": {"summary": "Alerta de prueba", "description": "Si lees esto, las alertas llegan al móvil.",
-                  "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/README.md"}
+  "labels": {"alertname": "PruebaAviso", "severity": "warning", "categoria": "red"},
+  "annotations": {"summary": "Alerta de prueba (en silencio)", "description": "Si lees esto sin que haya sonado, el nivel 🟠 funciona.",
+                  "pagina": "✅ Funcionando (prueba)", "urgencia": "No, es una prueba", "accion": "nada",
+                  "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/alerting.md"}
 }]'
 ```
 
-En unos 30 segundos (`group_wait`) llega el mensaje 🟠 AVISO. La alerta caduca sola a los
-5 minutos (`resolve_timeout`) y entonces llega ✅ RESUELTA.
+🔴 **Con sonido** (solo las de la página):
+```bash
+curl -s -XPOST localhost:9093/api/v2/alerts -H 'Content-Type: application/json' -d '[{
+  "labels": {"alertname": "PruebaUrgente", "severity": "critical", "categoria": "pagina"},
+  "annotations": {"summary": "Alerta de prueba (con sonido)", "description": "Si ha sonado, el nivel 🔴 funciona.",
+                  "pagina": "✅ Funcionando (prueba)", "urgencia": "No, es una prueba", "accion": "nada",
+                  "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/alerting.md"}
+}]'
+```
+
+En unos 30 segundos (`group_wait`) llega cada mensaje. Caducan solas a los 5 minutos
+(`resolve_timeout`) y entonces llega su ✅ RESUELTO.
 
 ## Silenciar una alerta (mantenimiento)
 
