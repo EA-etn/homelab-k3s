@@ -32,19 +32,26 @@ tests:
       - eval_time: 2h
         alertname: CertificateExpiringSoon
         exp_alerts:
-          - exp_labels: {severity: warning, namespace: kube-system, name: lab-wildcard}
+          - exp_labels: {severity: warning, categoria: certificado, namespace: kube-system, name: lab-wildcard}
             exp_annotations:
               runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
               summary: El certificado lab-wildcard caduca en 19d 22h 0m 0s
               description: cert-manager debía haberlo renovado cuando le quedaban 30 días. La renovación está fallando.
+              # Sin series de demo-api en esta prueba: la línea de la página dice que no hay datos
+              pagina: ❓ Sin datos
+              urgencia: No, hay margen de semanas
+              accion: "mira por qué falla la renovación: kubectl describe certificate -A (suele ser el token de Cloudflare)"
       - eval_time: 2h
         alertname: CertificateNotReady
         exp_alerts:
-          - exp_labels: {severity: warning, namespace: kube-system, name: lab-wildcard}
+          - exp_labels: {severity: warning, categoria: certificado, namespace: kube-system, name: lab-wildcard}
             exp_annotations:
               runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
               summary: El certificado lab-wildcard no está listo
               description: cert-manager no consigue emitirlo o renovarlo desde hace 1 hora.
+              pagina: ❓ Sin datos
+              urgencia: No, mientras el certificado actual siga vigente
+              accion: "mira por qué falla: kubectl describe certificate -A (suele ser el token de Cloudflare)"
 
   # cert-manager caído: no hay métricas
   - interval: 1m
@@ -53,8 +60,11 @@ tests:
       - eval_time: 40m
         alertname: CertManagerMetricsAbsent
         exp_alerts:
-          - exp_labels: {severity: warning}
+          - exp_labels: {severity: warning, categoria: certificado}
             exp_annotations:
               runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Certificados.md
               summary: cert-manager no envía métricas
               description: Prometheus no ve ningún certificado desde hace 30 minutos. Sin métricas, nadie vigila las renovaciones.
+              pagina: ❓ Sin datos
+              urgencia: No, pero nadie vigila las renovaciones mientras dure
+              accion: "comprueba que cert-manager está Running: kubectl -n cert-manager get pods"

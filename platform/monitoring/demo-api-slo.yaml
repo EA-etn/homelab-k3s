@@ -89,10 +89,13 @@ spec:
               and slo:sli_error:ratio_rate30m > on (service, slo) (6 * (1 - slo:objective:ratio))
             )
           for: 2m
-          labels: {severity: critical}
+          labels: {severity: critical, categoria: pagina}
           annotations:
             runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiErrorBudgetBurnFast.md
-            summary: "demo-api gasta muy rápido el presupuesto del SLO de {{ $labels.slo }}"
+            summary: "demolab está fallando: se gasta muy rápido el presupuesto de {{ $labels.slo }}"
+            pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+            urgencia: "Sí: muchos visitantes ven errores o lentitud"
+            accion: mira el dashboard «demo-api · SLOs» y, si coincide con un despliegue, vuelve a la versión anterior (git revert)
             description: >-
               A este ritmo el presupuesto de errores de 30 días se agota en menos de 5 días
               (2 % en 1 hora o 5 % en 6 horas). Hay que actuar ya.
@@ -108,20 +111,26 @@ spec:
               and slo:sli_error:ratio_rate6h > on (service, slo) (1 * (1 - slo:objective:ratio))
             )
           for: 15m
-          labels: {severity: warning}
+          labels: {severity: warning, categoria: pagina}
           annotations:
             runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiErrorBudgetBurnSlow.md
-            summary: "demo-api gasta el presupuesto del SLO de {{ $labels.slo }} más rápido de lo sostenible"
+            summary: "demolab tiene errores o lentitud constantes ({{ $labels.slo }})"
+            pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+            urgencia: "No hoy, pero sí esta semana"
+            accion: revisa el dashboard «demo-api · SLOs» cuando puedas para ver desde cuándo y por qué
             description: >-
               A este ritmo el SLO de 30 días no se cumplirá (10 % del presupuesto en 1 día
               o 10 % en 3 días). No es urgente, pero hay que revisarlo en horario laboral.
         - alert: DemoApiErrorBudgetExhausted
           expr: slo:error_budget:remaining_ratio <= 0
           for: 15m
-          labels: {severity: warning}
+          labels: {severity: warning, categoria: pagina}
           annotations:
             runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiErrorBudgetExhausted.md
-            summary: "demo-api ha agotado el presupuesto de errores de {{ $labels.slo }}"
+            summary: "demolab ha agotado el presupuesto de errores de este mes ({{ $labels.slo }})"
+            pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+            urgencia: "No es una caída, pero ya no queda margen este mes"
+            accion: congela los cambios arriesgados hasta que el presupuesto se recupere (política de docs/slo.md)
             description: >-
               El SLO de los últimos 30 días está incumplido. Según la política de
               presupuesto (docs/slo.md), se congelan los cambios no urgentes.

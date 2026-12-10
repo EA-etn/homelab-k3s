@@ -10,6 +10,7 @@ Cada alerta propia lleva un enlace a su runbook (`runbook_url`) y el mensaje de 
 | `DemoApiErrorBudgetBurnSlow` | warning | [DemoApiErrorBudgetBurnSlow](DemoApiErrorBudgetBurnSlow.md) |
 | `DemoApiErrorBudgetExhausted` | warning | [DemoApiErrorBudgetExhausted](DemoApiErrorBudgetExhausted.md) |
 | `DemoApiSingleNode` | info | [DemoApiSingleNode](DemoApiSingleNode.md) |
+| `NodoInalcanzable` | warning | [NodoInalcanzable](NodoInalcanzable.md) |
 | `CertificateExpiringSoon`, `CertificateNotReady`, `CertManagerMetricsAbsent` | warning | [Certificados](Certificados.md) |
 | Aviso de healthchecks.io ("homelab-alertmanager is DOWN") | critical | [DeadMansSwitch](DeadMansSwitch.md) |
 

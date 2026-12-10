@@ -52,10 +52,13 @@ tests:
       - eval_time: 30m
         alertname: DemoApiErrorBudgetBurnFast
         exp_alerts:
-          - exp_labels: {severity: critical, service: demo-api, slo: disponibilidad}
+          - exp_labels: {severity: critical, categoria: pagina, service: demo-api, slo: disponibilidad}
             exp_annotations:
               runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiErrorBudgetBurnFast.md
-              summary: demo-api gasta muy rápido el presupuesto del SLO de disponibilidad
+              summary: "demolab está fallando: se gasta muy rápido el presupuesto de disponibilidad"
+              pagina: ❓ Sin datos
+              urgencia: "Sí: muchos visitantes ven errores o lentitud"
+              accion: mira el dashboard «demo-api · SLOs» y, si coincide con un despliegue, vuelve a la versión anterior (git revert)
               description: >-
                 A este ritmo el presupuesto de errores de 30 días se agota en menos de 5 días
                 (2 % en 1 hora o 5 % en 6 horas). Hay que actuar ya.
@@ -81,10 +84,13 @@ tests:
       - eval_time: 30m
         alertname: DemoApiErrorBudgetBurnFast
         exp_alerts:
-          - exp_labels: {severity: critical, service: demo-api, slo: latencia}
+          - exp_labels: {severity: critical, categoria: pagina, service: demo-api, slo: latencia}
             exp_annotations:
               runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiErrorBudgetBurnFast.md
-              summary: demo-api gasta muy rápido el presupuesto del SLO de latencia
+              summary: "demolab está fallando: se gasta muy rápido el presupuesto de latencia"
+              pagina: ❓ Sin datos
+              urgencia: "Sí: muchos visitantes ven errores o lentitud"
+              accion: mira el dashboard «demo-api · SLOs» y, si coincide con un despliegue, vuelve a la versión anterior (git revert)
               description: >-
                 A este ritmo el presupuesto de errores de 30 días se agota en menos de 5 días
                 (2 % en 1 hora o 5 % en 6 horas). Hay que actuar ya.
@@ -106,10 +112,13 @@ tests:
       - eval_time: 3h
         alertname: DemoApiErrorBudgetBurnSlow
         exp_alerts:
-          - exp_labels: {severity: warning, service: demo-api, slo: disponibilidad}
+          - exp_labels: {severity: warning, categoria: pagina, service: demo-api, slo: disponibilidad}
             exp_annotations:
               runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiErrorBudgetBurnSlow.md
-              summary: demo-api gasta el presupuesto del SLO de disponibilidad más rápido de lo sostenible
+              summary: demolab tiene errores o lentitud constantes (disponibilidad)
+              pagina: ❓ Sin datos
+              urgencia: "No hoy, pero sí esta semana"
+              accion: revisa el dashboard «demo-api · SLOs» cuando puedas para ver desde cuándo y por qué
               description: >-
                 A este ritmo el SLO de 30 días no se cumplirá (10 % del presupuesto en 1 día
                 o 10 % en 3 días). No es urgente, pero hay que revisarlo en horario laboral.

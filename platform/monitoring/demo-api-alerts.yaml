@@ -2,6 +2,10 @@
 # (prometheus-fastapi-instrumentator) y Prometheus las recoge con su ServiceMonitor.
 # Los errores y la latencia los vigilan las alertas del SLO (demo-api-slo.yaml).
 # Estas cubren lo que el SLO no ve: si no queda ninguna réplica, no hay métricas que medir.
+#
+# Formato de los mensajes de Telegram (docs/alerting.md): cada alerta lleva una categoría (label) y
+# dice en español si la página está bien (pagina, comprobado en el momento), si es urgente
+# (urgencia) y qué hacer (accion). Solo suenan las critical de categoría "pagina".
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
@@ -14,15 +18,18 @@ spec:
         - alert: DemoApiDown
           expr: absent(up{namespace="demo-api"} == 1)
           for: 2m
-          labels: {severity: critical}
+          labels: {severity: critical, categoria: pagina}
           annotations:
             runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiDown.md
-            summary: demo-api no responde
-            description: Ninguna réplica de demo-api responde a Prometheus desde hace 2 minutos.
+            summary: demolab no responde
+            description: Ninguna copia de demo-api responde a Prometheus desde hace 2 minutos.
+            pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+            urgencia: "Sí: los visitantes ven un error"
+            accion: mira en ArgoCD si hubo un despliegue reciente y, si es así, vuelve a la versión anterior (git revert)
         - alert: DemoApiSingleNode
           expr: count(count by (node) (kube_pod_info{namespace="demo-api", created_by_kind="ReplicaSet"})) < 2
           for: 15m
-          labels: {severity: info}
+          labels: {severity: info, categoria: pagina}
           annotations:
             runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/DemoApiSingleNode.md
             summary: Todas las réplicas de demo-api están en un solo nodo

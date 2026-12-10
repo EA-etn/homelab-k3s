@@ -17,13 +17,36 @@ expect_route() {
     || { echo "FALLO: $* debería ir a ${expected}"; exit 1; }
   echo "ok: $* → ${expected}"
 }
-expect_route telegram alertname=DemoApiErrorBudgetBurnFast severity=critical slo=disponibilidad
-expect_route telegram alertname=DemoApiDown severity=critical
-expect_route telegram alertname=KubePodCrashLooping severity=warning namespace=demo-api
+# 🔴 Suena: solo lo que pone en riesgo la página
+expect_route telegram-urgente alertname=DemoApiDown severity=critical categoria=pagina
+expect_route telegram-urgente alertname=DemoApiErrorBudgetBurnFast severity=critical categoria=pagina slo=disponibilidad
+# 🟠 En silencio: todo lo demás, también las critical que no afectan a la página
+expect_route telegram-silencio alertname=DemoApiErrorBudgetBurnSlow severity=warning categoria=pagina slo=disponibilidad
+expect_route telegram-silencio alertname=NodoInalcanzable severity=warning categoria=red node=devops-lab
+expect_route telegram-silencio alertname=KubeAPIDown severity=critical
+expect_route telegram-silencio alertname=KubePodCrashLooping severity=warning namespace=demo-api
 expect_route healthchecks alertname=Watchdog severity=none
-expect_route null alertname=DemoApiSingleNode severity=info
+expect_route null alertname=DemoApiSingleNode severity=info categoria=pagina
 
-# Mensaje de ejemplo (una alerta activa y una resuelta)
-echo "--- Mensaje de Telegram de ejemplo:"
-amtool template render --template.glob=telegram.generated.tmpl \
-  --template.data=alerts.json --template.text='{{ template "telegram.homelab" . }}'
+# Inhibición: con NodoInalcanzable activa, las consecuencias del corte del 9 de diciembre quedan en
+# silencio (docs/postmortems/2026-12-09-corte-vpn.md), pero NUNCA las que miden a los usuarios
+inhibited=$(yq -r '.inhibit_rules[] | select(.source_matchers[0] == "alertname = \"NodoInalcanzable\"") | .target_matchers[0]' alertmanager.generated.yaml \
+  | sed -E 's/^alertname =~ "(.*)"$/\1/')
+[[ -n ${inhibited} ]] || { echo "FALLO: no encuentro la inhibición de NodoInalcanzable"; exit 1; }
+for a in TargetDown KubeletInstanceUnreachable KubeAPIInstanceUnreachable CertManagerMetricsAbsent; do
+  [[ $a =~ ^(${inhibited})$ ]] || { echo "FALLO: NodoInalcanzable debería silenciar ${a}"; exit 1; }
+  echo "ok: NodoInalcanzable silencia ${a}"
+done
+for a in DemoApiDown DemoApiErrorBudgetBurnFast DemoApiErrorBudgetBurnSlow NodoInalcanzable Watchdog; do
+  [[ $a =~ ^(${inhibited})$ ]] && { echo "FALLO: NodoInalcanzable NO debe silenciar ${a}"; exit 1; }
+  echo "ok: NodoInalcanzable no silencia ${a}"
+done
+
+# Mensajes de ejemplo: 🔴 la página caída, 🟠 la red, ✅ resuelta, 🟠 un grupo (mismo alertname en
+# varios namespaces, uno resuelto) y una estándar sin traducir (🤖)
+for data in alerts.json alerts-red.json alerts-resuelta.json alerts-grupo.json alerts-estandar.json; do
+  echo "--- Mensaje de Telegram de ejemplo (${data}):"
+  amtool template render --template.glob=telegram.generated.tmpl \
+    --template.data="${data}" --template.text='{{ template "telegram.homelab" . }}'
+  echo
+done
