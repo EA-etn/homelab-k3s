@@ -1,0 +1,22 @@
+{
+  "groups": [
+    {
+      "name": "nodes",
+      "rules": [
+        {
+          "alert": "NodoInalcanzable",
+          "expr": "(label_replace(up{job=\"kubelet\", metrics_path=\"/metrics\"}, \"ip\", \"$1\", \"instance\", \"(.+):[0-9]+\") == 0)\nand on (ip)\n(label_replace(up{job=\"node-exporter\"}, \"ip\", \"$1\", \"instance\", \"(.+):[0-9]+\") == 0)\n",
+          "for": "3m",
+          "labels": {
+            "severity": "critical"
+          },
+          "annotations": {
+            "runbook_url": "https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/NodoInalcanzable.md",
+            "summary": "El nodo {{ $labels.node }} no responde",
+            "description": "Prometheus no llega ni a su kubelet ni a su node-exporter ({{ $labels.ip }}) desde hace 3 minutos. El nodo está apagado o la red (VPN) hacia él está cortada. Las alertas que son consecuencia quedan en silencio mientras dure."
+          }
+        }
+      ]
+    }
+  ]
+}
