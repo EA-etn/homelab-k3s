@@ -1,5 +1,7 @@
+# En la simulación (--check) el servicio aún no existe la primera vez: no se puede reiniciar
 - name: Reiniciar netwatch
   ansible.builtin.systemd_service:
     name: netwatch
     state: restarted
     daemon_reload: true
+  when: not (ansible_check_mode and netwatch_unit is changed)
