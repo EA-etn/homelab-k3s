@@ -41,111 +41,133 @@ spec:
               description: '{{ printf "%.0f" $value }} % de los objetivos de {{ $labels.job }} en {{ $labels.namespace }} no responden.'
               urgencia: 'No: solo faltan métricas, la página no se ve afectada'
               accion: 'mira si su pod está Running: kubectl -n {{ $labels.namespace }} get pods'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#targetdown
             KubePodCrashLooping:
               summary: 'Un pod está en CrashLoopBackOff (se reinicia una y otra vez)'
               description: '{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) no consigue arrancar.'
               urgencia: 'Depende: si es demo-api, la otra copia sigue atendiendo'
               accion: 'mira por qué falla: kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} --previous'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubepodcrashlooping
             KubePodNotReady:
               summary: 'Un pod lleva 15 minutos sin estar Ready'
               description: '{{ $labels.namespace }}/{{ $labels.pod }} está arrancado pero no recibe tráfico.'
               urgencia: 'No, salvo que sea la única copia'
               accion: 'mira los Events del final: kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubepodnotready
             KubeDeploymentReplicasMismatch:
               summary: 'Un deployment no tiene todas sus réplicas'
               description: '{{ $labels.namespace }}/{{ $labels.deployment }} lleva 15 minutos con menos réplicas de las que debería.'
               urgencia: 'No, mientras quede al menos una réplica'
               accion: 'busca pods en Pending o CrashLoopBackOff: kubectl -n {{ $labels.namespace }} get pods'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubedeploymentreplicasmismatch
             KubeDeploymentRolloutStuck:
               summary: 'Un despliegue se ha quedado atascado'
               description: 'El rollout de {{ $labels.namespace }}/{{ $labels.deployment }} no avanza.'
               urgencia: 'No: siguen activas las réplicas de la versión anterior'
               accion: 'kubectl -n {{ $labels.namespace }} rollout status deploy/{{ $labels.deployment }}. Si la imagen nueva falla, vuelve atrás con git revert'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubedeploymentrolloutstuck
             KubeStatefulSetReplicasMismatch:
               summary: 'Un statefulset no tiene todas sus réplicas'
               description: '{{ $labels.namespace }}/{{ $labels.statefulset }} lleva 15 minutos con menos réplicas de las que debería.'
               urgencia: 'No, salvo que sea Prometheus o Alertmanager'
               accion: 'kubectl -n {{ $labels.namespace }} get pods'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubestatefulsetreplicasmismatch
             KubeDaemonSetRolloutStuck:
               summary: 'Un daemonset no termina de desplegarse'
               description: '{{ $labels.namespace }}/{{ $labels.daemonset }} no está en todos los nodos.'
               urgencia: 'No'
               accion: 'mira en qué nodo falta: kubectl -n {{ $labels.namespace }} get pods -o wide'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubedaemonsetrolloutstuck
             KubeContainerWaiting:
               summary: 'Un contenedor lleva 1 hora esperando para arrancar'
               description: '{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}): {{ $labels.reason }}.'
               urgencia: 'No'
               accion: 'kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}. Suele ser una imagen que no existe (ImagePullBackOff)'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubecontainerwaiting
             KubeJobFailed:
               summary: 'Un job ha fallado'
               description: '{{ $labels.namespace }}/{{ $labels.job_name }} no terminó bien.'
               urgencia: 'No'
               accion: 'kubectl -n {{ $labels.namespace }} logs job/{{ $labels.job_name }}. Bórralo cuando lo hayas revisado'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubejobfailed
             KubeNodeNotReady:
               summary: 'El nodo {{ $labels.node }} no está Ready'
               description: 'Kubernetes lleva 15 minutos sin poder usar {{ $labels.node }}.'
               urgencia: 'No, mientras el otro nodo atienda la página'
               accion: 'mira las Conditions: kubectl describe node {{ $labels.node }}'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubenodenotready
             KubeNodeUnreachable:
               summary: 'El nodo {{ $labels.node }} es inalcanzable'
               description: 'Kubernetes ha marcado {{ $labels.node }} como inalcanzable.'
               urgencia: 'No, mientras el otro nodo atienda la página'
               accion: 'mira si está encendido y la caja negra de la red: journalctl -t netwatch --since today'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubenodeunreachable
             KubeletDown:
               summary: 'Prometheus no encuentra ningún kubelet'
               description: 'Los kubelet desaparecieron de Prometheus: suele ser la red hacia la Pi o el propio Prometheus.'
               urgencia: 'Mira primero si la página responde'
               accion: 'kubectl get nodes'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubeletdown
             KubeletInstanceUnreachable:
               summary: 'Prometheus no llega al kubelet de {{ $labels.node }}'
               description: '{{ $labels.instance }} lleva más de 15 minutos sin responder.'
               urgencia: 'No, mientras el otro nodo atienda la página'
               accion: 'mira si el nodo está encendido y la caja negra de la red: journalctl -t netwatch --since today'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubeletinstanceunreachable
             KubeAPIDown:
               summary: 'Prometheus no llega a la API de Kubernetes (en la Pi)'
               description: 'Sin la API no se pueden aplicar cambios al clúster. Las apps siguen funcionando.'
               urgencia: 'No para la página, que sigue funcionando'
               accion: 'mira si la Pi está encendida y la caja negra de la red: journalctl -t netwatch --since today'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubeapidown
             KubeAPIInstanceUnreachable:
               summary: 'Prometheus no llega a la API de Kubernetes'
               description: '{{ $labels.instance }} lleva más de 15 minutos sin responder.'
               urgencia: 'No para la página, que sigue funcionando'
               accion: 'mira si la Pi está encendida y la caja negra de la red: journalctl -t netwatch --since today'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubeapiinstanceunreachable
             NodeFilesystemSpaceFillingUp:
               summary: 'El disco de {{ $labels.instance }} se está llenando'
               description: 'Queda un {{ printf "%.0f" $value }} % libre en {{ $labels.mountpoint }} y, al ritmo actual, se llenará pronto.'
               urgencia: 'Pronto: si se llena, los pods de ese nodo fallan'
               accion: 'mira qué ocupa espacio en esa máquina: sudo du -xh / --max-depth=2 | sort -h | tail'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#nodefilesystemspacefillingup
             NodeFilesystemAlmostOutOfSpace:
               summary: 'Al disco de {{ $labels.instance }} le queda poco espacio'
               description: 'Solo queda un {{ printf "%.0f" $value }} % libre en {{ $labels.mountpoint }}.'
               urgencia: 'Pronto: si se llena, los pods de ese nodo fallan'
               accion: 'mira qué ocupa espacio en esa máquina: sudo du -xh / --max-depth=2 | sort -h | tail'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#nodefilesystemalmostoutofspace
             KubePersistentVolumeFillingUp:
               summary: 'Un volumen se está llenando'
               description: '{{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }}: queda un {{ $value | humanizePercentage }} libre.'
               urgencia: 'Pronto: si es el de Prometheus, deja de guardar métricas'
               accion: 'kubectl -n {{ $labels.namespace }} get pvc. Amplía el volumen o reduce la retención'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubepersistentvolumefillingup
             KubeMemoryOvercommit:
               summary: 'Si cae un nodo, no habría memoria para todos los pods'
               description: 'Las reservas de memoria (requests) de los pods no caben en un solo nodo.'
               urgencia: 'No, es un aviso de capacidad'
               accion: 'revisa los requests de memoria: kubectl describe nodes (sección Allocated resources)'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubememoryovercommit
             KubeCPUOvercommit:
               summary: 'Si cae un nodo, no habría CPU para todos los pods'
               description: 'Las reservas de CPU (requests) de los pods no caben en un solo nodo.'
               urgencia: 'No, es un aviso de capacidad'
               accion: 'revisa los requests de CPU: kubectl describe nodes (sección Allocated resources)'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#kubecpuovercommit
             NodeMemoryHighUtilization:
               summary: '{{ $labels.instance }} se está quedando sin memoria'
               description: 'Usa el {{ printf "%.0f" $value }} % de la memoria.'
               urgencia: 'No, salvo que siga subiendo'
               accion: 'mira qué consume más: kubectl top pods -A --sort-by=memory'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#nodememoryhighutilization
             NodeClockNotSynchronising:
               summary: 'El reloj de {{ $labels.instance }} no está sincronizado'
               description: 'NTP no consigue sincronizar la hora.'
               urgencia: 'No'
               accion: 'en esa máquina: timedatectl status'
+              runbook_url: https://github.com/EA-etn/homelab-k3s/blob/main/docs/runbooks/Kubernetes.md#nodeclocknotsynchronising
           # Todas las alertas estándar dicen si la página está bien, comprobado en el momento (cuántas
           # copias de demo-api responden). Se escribe una vez (&pagina) y se reutiliza en cada grupo.
           additionalRuleGroupAnnotations:

@@ -1,32 +1,36 @@
-# DemoApiSingleNode
+# 🌍 Las dos copias de demolab están en el mismo nodo
 
-**Severidad:** info (no envía mensaje; se ve en Grafana y Alertmanager) · **Regla:** `platform/monitoring/demo-api-alerts.yaml`
+`DemoApiSingleNode` · ℹ️ **informativa** (no envía mensaje: se ve en Grafana y Alertmanager) · Regla: `platform/monitoring/demo-api-alerts.yaml`
 
-## Qué significa
+## ⚡ En 10 segundos
 
-Todas las réplicas de `demo-api` llevan 15 minutos en el **mismo nodo**. La app funciona, pero
-si ese nodo cae se queda sin servicio hasta que Kubernetes reprograma los pods en el otro.
+| | |
+|---|---|
+| 🌍 ¿La página está caída? | **No**, funciona |
+| ⏱️ ¿Tengo que actuar ya? | **No**, pero si ese nodo cae, la página se queda sin copias hasta que Kubernetes las mueva |
+| 🔁 ¿Se arregla sola? | **Normalmente sí**: cuando el otro nodo vuelve, el Descheduler le devuelve una copia en unos minutos |
 
-## Diagnóstico
+## 👉 Qué hacer
 
-```bash
-kubectl get nodes
-kubectl -n demo-api get pods -o wide
-```
+1. **¿El otro nodo está bien?** `kubectl get nodes`. Si está `NotReady`, esa es la causa: mira
+   🌐 [NodoInalcanzable](NodoInalcanzable.md). Al volver, la copia regresa sola.
+2. **Si los dos llevan un rato `Ready` y no se reparte,** borra uno de los pods: el nuevo se colocará
+   en el otro nodo, y no se pierde ninguna petición (apagado limpio y PDB).
+   ```bash
+   kubectl -n demo-api get pods -o wide
+   kubectl -n demo-api delete pod <pod>
+   ```
 
-- **El otro nodo está `NotReady`:** es la causa. Normalmente es el portátil apagado o suspendido.
-- **Los dos nodos están `Ready`:** el chart usa `topologySpreadConstraints` con
-  `whenUnsatisfiable: ScheduleAnyway`, una preferencia y no una obligación. Si un nodo estuvo
-  caído, los pods se quedan donde se movieron y Kubernetes no los reparte solo.
+## ✅ Cómo sé que está arreglado
 
-## Mitigación
+`kubectl -n demo-api get pods -o wide` muestra una copia en `devops-lab` y otra en `vps-lab`.
 
-Con los dos nodos `Ready`, borra uno de los pods: el nuevo se colocará en el otro nodo.
-```bash
-kubectl -n demo-api delete pod <pod>
-```
-Gracias al apagado limpio y al PDB, no se pierde ninguna petición.
+<details>
+<summary>🔎 Para investigar más</summary>
 
-## Verificación
+El chart reparte las copias con `topologySpreadConstraints` (`DoNotSchedule`, con
+`nodeTaintsPolicy: Honor`): una por nodo, y un nodo caído no cuenta, así que las dos van al que
+queda. Cuando vuelve, el Descheduler expulsa una para que el reparto vuelva a ser una y una
+([chaos.md](../chaos.md), experimento 0).
 
-`kubectl -n demo-api get pods -o wide` muestra réplicas en `devops-lab` y en `nexcore`.
+</details>

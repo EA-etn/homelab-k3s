@@ -1,48 +1,52 @@
-# DemoApiErrorBudgetBurnFast
+# 🌍 demolab está fallando
 
-**Severidad:** critical · **Regla:** `platform/monitoring/demo-api-slo.yaml` · **SLOs:** [docs/slo.md](../slo.md)
+`DemoApiErrorBudgetBurnFast` · 🔴 **urgente** (suena) · Regla: `platform/monitoring/demo-api-slo.yaml` · SLOs: [docs/slo.md](../slo.md)
 
-## Qué significa
+## ⚡ En 10 segundos
 
-`demo-api` está gastando el presupuesto de errores de uno de sus SLOs (etiqueta `slo`) tan rápido
-que, a este ritmo, **se agotará en menos de 5 días**: un 2 % en 1 hora o un 5 % en 6 horas.
-Los usuarios ya están notando errores o lentitud **ahora mismo** (la ventana corta lo confirma).
-
-| `slo` | Qué está fallando |
+| | |
 |---|---|
-| `disponibilidad` | Demasiadas respuestas 5xx |
-| `latencia` | Demasiadas respuestas tardan más de 100 ms |
+| 🌍 ¿La página está caída? | **En parte**: responde, pero muchas peticiones fallan o van lentas |
+| ⏱️ ¿Tengo que actuar ya? | **Sí**: a este ritmo, el presupuesto de errores del mes se acaba en menos de 5 días |
+| 🔁 ¿Se arregla sola? | Rara vez. Casi siempre hay un cambio reciente detrás |
 
-## Diagnóstico
+La etiqueta `slo` del mensaje dice qué falla: **disponibilidad** (respuestas 5xx) o **latencia**
+(respuestas de más de 100 ms).
 
-1. Abre el dashboard **demo-api · SLOs** y mira cuándo empezó a subir el burn rate.
-2. **¿Coincide con un despliegue?** Es la causa más frecuente.
+## 👉 Qué hacer
+
+1. **Abre el dashboard «demo-api · SLOs»** en Grafana y mira cuándo empezó.
+2. **¿Coincide con un despliegue?** Si sí, **vuelve a la versión anterior** antes de investigar
+   ([cómo](README.md#volver-a-la-versión-anterior)). Primero se recupera el servicio.
+3. **¿Falla una sola copia?** En el dashboard «demo-api», compara los dos pods. Si es solo uno,
+   bórralo y Kubernetes crea otro:
    ```bash
-   kubectl -n demo-api get pods -o wide        # ¿pods con pocos minutos de vida?
-   kubectl -n argocd get application demo-api
-   ```
-3. Abre el dashboard **demo-api**: ¿los errores o la lentitud vienen de un endpoint concreto?
-   ¿De todos los pods o solo de uno?
-4. Logs de la app:
-   ```bash
-   kubectl -n demo-api logs -l app.kubernetes.io/name=demo-api --since=30m --prefix | grep -v " 200 "
-   ```
-5. **Si es latencia:** ¿algún nodo está saturado? Dashboard **Node Exporter / USE Method / Node**.
-   La Raspberry Pi tiene menos CPU que el portátil y, si se calienta, baja su frecuencia.
-   ```bash
-   kubectl top pods -n demo-api
-   kubectl top nodes
+   kubectl -n demo-api delete pod <pod>
    ```
 
-## Mitigación
+## ✅ Cómo sé que está arreglado
 
-- **Empezó con un despliegue:** rollback con GitOps (ver [README](README.md#comandos-que-se-repiten)).
-  Primero se recupera el servicio; después se investiga.
-- **Un solo pod falla:** bórralo para que se cree otro: `kubectl -n demo-api delete pod <pod>`.
-- **Nodo saturado:** más réplicas (`autoscaling.minReplicas` en `values-homelab.yaml`) o
-  liberar recursos en ese nodo.
+El *burn rate* de 1 hora baja de 14,4 en el dashboard y llega **✅ RESUELTO**. Si se gastó más del
+20 % del presupuesto, escribe un postmortem ([ejemplo](../postmortems/2026-12-09-corte-vpn.md)).
 
-## Verificación
+<details>
+<summary>🔎 Para investigar más</summary>
 
-El burn rate de 1 hora baja de 14,4 en el dashboard y la alerta pasa a ✅ RESUELTA.
-Mira cuánto presupuesto queda: si se ha gastado más del 20 %, escribe un postmortem.
+### Qué mide exactamente
+Salta si en 1 hora se gasta un 2 % del presupuesto de 30 días (o un 5 % en 6 horas), confirmado
+por una ventana corta: el problema sigue ocurriendo **ahora**.
+
+### Logs de la app (sin las respuestas 200)
+```bash
+kubectl -n demo-api logs -l app.kubernetes.io/name=demo-api --since=30m --prefix | grep -v " 200 "
+```
+
+### Si es latencia
+¿Algún nodo está saturado? Dashboard **Node Exporter / USE Method / Node**. La Raspberry Pi tiene
+menos CPU que vps-lab y, si se calienta, baja su frecuencia. Además, sus respuestas viajan por la VPN.
+```bash
+kubectl top pods -n demo-api
+kubectl top nodes
+```
+
+</details>
