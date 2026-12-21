@@ -47,6 +47,8 @@ Con la Pi apagada:
 | 🔔 Las alertas | ✅ Siguen llegando: Prometheus y Alertmanager viven en `vps-lab` |
 | 🛠️ Gestionar el clúster | ❌ Ni `kubectl` ni ArgoCD hasta que vuelva la Pi |
 
+Medido al apagar la Pi (experimento 5): 10 de 10 peticiones correctas, la mayoría en ~2,6 s.
+
 Se acepta perder la gestión durante una caída de la Pi: en un homelab no hace falta desplegar
 mientras se va la luz en casa.
 

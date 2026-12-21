@@ -21,6 +21,10 @@ spec:
             and on (ip)
             (label_replace(up{job="node-exporter"}, "ip", "$1", "instance", "(.+):[0-9]+") == 0)
           for: 3m
+          # Sigue activa 5 min después de que vuelva el nodo: mientras, sus consecuencias (TargetDown
+          # de cada componente...) siguen en silencio y se resuelven sin mandar un mensaje de ruido
+          # (experimento 5 de docs/chaos.md). El «Duró» del ✅ incluye esos 5 min
+          keep_firing_for: 5m
           # warning y no critical: la página sigue con la otra copia. Si los visitantes notan errores,
           # avisan (y suenan) las alertas de la página: DemoApiDown y las del SLO
           labels: {severity: warning, categoria: red}

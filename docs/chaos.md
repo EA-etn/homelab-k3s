@@ -12,7 +12,7 @@ conclusión**.
 | 3 | Un 20 % de errores 5xx | ✅ Alerta crítica del SLO en ~21 minutos, como predice el cálculo |
 | 4a | Apagar el PC (donde vive el monitoring) | ✅ healthchecks.io avisa desde fuera por Telegram y email |
 | 4b | Apagar la Pi (control plane) | ⚠️→✅ La entrada (Traefik) y el DNS (CoreDNS) solo vivían en la Pi: 0 % de peticiones y ninguna alerta. Tras el arreglo, `TargetDown` en 10 min y la app responde en parte |
-| 5 | Apagar la Pi en el clúster híbrido (Cloudflare → vps-lab) | ⚠️→🔜 `504 Gateway time-out` en Cloudflare: Traefik esperaba 30 s a la copia muerta. Arreglo: rendirse en 2 s y reintentar en la otra copia (repetición pendiente) |
+| 5 | Apagar la Pi en el clúster híbrido (Cloudflare → vps-lab) | ⚠️→✅ Antes: 5 de 10 peticiones con `504` tras 30 s. Con el arreglo (rendirse en 2 s y reintentar en la otra copia): **10 de 10 bien**, la mayoría en ~2,6 s. Aviso 🟠 en 3 min, en silencio |
 
 **Incidentes reales** (no provocados), con su postmortem:
 
@@ -173,8 +173,31 @@ Ashburn), con la página pública entrando por Cloudflare.
     Solo reintenta errores de red: si la app contesta, aunque sea un 500, no se repite.
   - **La línea 🌍 de las alertas** dice ahora «⚠️ Funciona con 1 de 2 copias (puede ir algo más
     lenta)» cuando falta una.
-- **Decisión:** ¿mover el control plane a la nube? Se queda en la Pi, de momento
-  ([ADR 0001](adr/0001-control-plane-en-la-pi.md)).
-- **Repetición con el arreglo:** pendiente. Se espera que demolab responda siempre, con hasta 2 s de
-  más en las peticiones que tocaban la copia de la Pi.
+- **Medición antes del arreglo** (Pi apagada, 10 peticiones a `/health` desde fuera):
+  `504` en 30,8 s y `200` en 0,5 s, **alternando**: 5 de 10 fallidas. El registro de Traefik en
+  `vps-lab` (con `crictl`, sin `kubectl`) mostraba cuándo perdió la conexión con la API:
+  `http2: client connection lost`. Desde ahí, usaba la última lista de destinos que conocía.
+- **Repetición con el arreglo** (21 de diciembre, Pi apagada ~23:36):
+  - **10 de 10 peticiones con `200`.** Ningún 504.
+  - **8 de 10 tardaron ~2,6 s** y 2, menos de 1 s. No alternan como se esperaba: el reintento
+    consume el turno de la copia buena, y la petición siguiente vuelve a empezar por la muerta. Casi
+    todas pagan los 2 s del intento fallido.
+  - 🟠 **«El nodo devops-lab no responde» llegó a las 23:39**, en silencio, ~3 min después del
+    apagado, con «⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)».
+- **Resultado final:** ✅ la página sobrevive a la caída de la Pi, más lenta. Las alertas, también.
+- **Por qué 2 s y no 1 s:** cuando se pierde el primer paquete de una conexión, Linux lo repite al
+  cabo de 1 s. Con 2 s cabe ese reintento (1 s + 0,3 s de la VPN); con 1 s, Traefik daría por muerta
+  una copia sana cada vez que la VPN pierde un paquete. Y el límite vale para todo Traefik: Grafana,
+  que no tiene reintento, daría errores. Bajarlo ahorraría ~1 s solo con la Pi apagada.
+- **Hallazgos de la repetición:**
+  - **El SLO de latencia no vio los 2,6 s:** lo mide la propia app, que respondía rápido; la espera
+    era antes, en Traefik. El SLO mide desde la app, no desde el visitante. Pendiente: medirlo en
+    Traefik o desde fuera.
+  - **Ruido al volver la Pi:** al resolverse «nodo no responde», se levantó el silencio de sus
+    consecuencias justo cuando se estaban resolviendo, y llegó un mensaje de 9 `TargetDown` (8 ya
+    resueltas). Arreglo: la alerta del nodo sigue activa 5 min más tras volver (`keep_firing_for`).
+  - **El «qué hacer» de un mensaje agrupado** era el del primer componente (`kubectl -n default …`),
+    que no valía para los otros 8. Arreglo: si cada uno tiene el suyo, se da uno general.
+- **¿Mover el control plane a la nube?** Se valoró y, de momento, no:
+  [ADR 0001](adr/0001-control-plane-en-la-pi.md).
 

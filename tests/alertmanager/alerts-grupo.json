@@ -23,7 +23,7 @@
         "description": "100 % de los objetivos de cert-manager en cert-manager no responden.",
         "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
         "urgencia": "No: solo faltan métricas, la página no se ve afectada",
-        "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
+        "accion": "mira si su pod está Running: kubectl -n cert-manager get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
       }
     },
@@ -40,7 +40,7 @@
         "description": "100 % de los objetivos de coredns en kube-system no responden.",
         "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
         "urgencia": "No: solo faltan métricas, la página no se ve afectada",
-        "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
+        "accion": "mira si su pod está Running: kubectl -n kube-system get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
       }
     },
@@ -57,7 +57,7 @@
         "description": "50 % de los objetivos de demo-api en demo-api no responden.",
         "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
         "urgencia": "No: solo faltan métricas, la página no se ve afectada",
-        "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
+        "accion": "mira si su pod está Running: kubectl -n demo-api get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
       }
     }
