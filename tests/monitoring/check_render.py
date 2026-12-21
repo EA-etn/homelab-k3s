@@ -59,4 +59,23 @@ if ksm:  # en el CI se renderiza el chart completo
     check(ksm[0]["spec"]["template"]["spec"].get("nodeSelector") == {"homelab/role": "worker"},
           "kube-state-metrics corre en el worker")
 
+
+# Experimento 6 (docs/chaos.md): el monitoring no se expulsa si la Pi pierde el contacto con vps-lab
+def tolera_perdida(spec):
+    t = [x for x in (spec or {}).get("tolerations") or [] if x.get("effect") == "NoExecute"]
+    keys = {x.get("key") for x in t if "tolerationSeconds" not in x}
+    return {"node.kubernetes.io/unreachable", "node.kubernetes.io/not-ready"} <= keys
+
+
+for kind, name, spec_of in [
+    ("Prometheus", "", lambda d: d["spec"]),
+    ("Alertmanager", "", lambda d: d["spec"]),
+    ("Deployment", "grafana", lambda d: d["spec"]["template"]["spec"]),
+    ("Deployment", "kube-state-metrics", lambda d: d["spec"]["template"]["spec"]),
+    ("Deployment", "operator", lambda d: d["spec"]["template"]["spec"]),
+]:
+    objs = find(kind, name)
+    check(bool(objs) and all(tolera_perdida(spec_of(o)) for o in objs),
+          f"{kind} {name} no se expulsa al perder el contacto con su nodo".replace("  ", " "))
+
 sys.exit(1 if fails else 0)

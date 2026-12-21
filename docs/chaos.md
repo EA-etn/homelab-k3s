@@ -13,6 +13,7 @@ conclusión**.
 | 4a | Apagar el PC (donde vive el monitoring) | ✅ healthchecks.io avisa desde fuera por Telegram y email |
 | 4b | Apagar la Pi (control plane) | ⚠️→✅ La entrada (Traefik) y el DNS (CoreDNS) solo vivían en la Pi: 0 % de peticiones y ninguna alerta. Tras el arreglo, `TargetDown` en 10 min y la app responde en parte |
 | 5 | Apagar la Pi en el clúster híbrido (Cloudflare → vps-lab) | ⚠️→✅ Antes: 5 de 10 peticiones con `504` tras 30 s. Con el arreglo (rendirse en 2 s y reintentar en la otra copia): **10 de 10 bien**, la mayoría en ~2,6 s. Aviso 🟠 en 3 min, en silencio |
+| 6 | Apagar el hub de la VPN (`vps-estable`) | ✅ 38 de 38 peticiones bien; la caja negra señaló el hub en 1 min; el hub vuelve solo. Hallazgo: al volver, el monitoring se reinició y se perdió el ✅ del aviso. Arreglo: el monitoring tolera la pérdida de contacto |
 
 **Incidentes reales** (no provocados), con su postmortem:
 
@@ -200,4 +201,53 @@ Ashburn), con la página pública entrando por Cloudflare.
     que no valía para los otros 8. Arreglo: si cada uno tiene el suyo, se da uno general.
 - **¿Mover el control plane a la nube?** Se valoró y, de momento, no:
   [ADR 0001](adr/0001-control-plane-en-la-pi.md).
+
+## 6 · Apagar el hub de la VPN
+
+El fallo del 9 de diciembre, pero provocado y medido: se cae la pieza por la que pasa toda la VPN.
+
+- **Estado estable:** las tres máquinas en marcha; la página responde en menos de 1 s, alternando
+  entre la Pi y `vps-lab`.
+- **Hipótesis:**
+  - la página sigue respondiendo, ~2,5 s más lenta (como en el experimento 5);
+  - llega 🟠 «El nodo devops-lab no responde», en silencio;
+  - la caja negra de la Pi marca el hub caído **por IP pública y por la VPN**, con `internet` y
+    `vps-lab-publico` bien: es el hub, no la red de casa;
+  - el hub vuelve solo al encenderlo (VPN, caja negra, fail2ban y firewall).
+- **Fallo:** *Shutdown* de `vps-estable` desde el panel de RackNerd (21 de diciembre, 00:16) y *Boot*
+  hacia las 00:41.
+- **Observación:**
+
+  | Hora | Qué pasó | Fuente |
+  |---|---|---|
+  | 00:16:19 | La Pi: `hub-publico` CAÍDO, `vps-lab-publico` ok, `internet` ok | Caja negra de la Pi |
+  | 00:16:38 | `vps-lab` ve lo mismo desde su lado | Caja negra de `vps-lab` |
+  | 00:16–00:21 | **26 de 26 peticiones con `200`**, casi todas en ~2,5 s. La página dice siempre «vps-lab» | Bucle de `curl` |
+  | 00:20 | 🟠 «El nodo devops-lab no responde», con «⚠️ Funciona con 1 de 2 copias» | Telegram |
+  | ~00:21 | El control plane (la Pi) da por muertos los pods de `vps-lab` y crea otra copia de demo-api en la Pi | Edad de los pods |
+  | 00:42:40 | `RECUPERADO … tras 26 min` en todos los tramos | Cajas negras |
+  | ~00:42 | **Prometheus y Alertmanager se reinician** en `vps-lab` | Edad de los pods |
+  | 00:43–00:45 | 12 de 12 peticiones con `200`, en 0,16–1 s; una copia de demo-api en cada nodo | Bucle y `kubectl` |
+  | 00:44 | 🟠 `TargetDown` de kube-state-metrics (resuelto a las 00:49) | Telegram |
+  | — | **Nunca llegó el ✅ RESUELTO** de «El nodo devops-lab no responde» | Telegram |
+
+  El `mtr` de la Pi mostró el camino entero (Bolivia → Level3 → NTT → RackNerd, ~119 ms) y que se
+  cortaba en el último salto: el propio hub.
+- **Resultado:** ✅ en lo principal. La página no se cayó (38 de 38), la caja negra dio el
+  diagnóstico en 1 minuto, lo que el 9 de diciembre no se pudo saber, y el hub volvió solo: los
+  cuatro servicios `active` y la VPN reconectada en ~1 min.
+- **Hallazgo: el monitoring se reinicia al volver la conexión.**
+  - A los 5 minutos sin contacto, el control plane (la Pi) dio por muertos los pods de `vps-lab`,
+    también Prometheus y Alertmanager. En realidad siguieron funcionando allí: por eso avisaron.
+  - Al volver la VPN, `vps-lab` supo que «oficialmente» estaban borrados y **los reinició**.
+  - Consecuencias: Prometheus y Alertmanager olvidaron que «nodo no responde» estaba activa, así
+    que **nunca llegó su ✅**, y sin ella se coló un `TargetDown` de ruido de kube-state-metrics.
+  - Expulsarlos no sirve de nada: el monitoring **solo puede vivir en `vps-lab`** (`nodeSelector`).
+    demo-api sí debe moverse, porque tiene otro nodo donde ir.
+- **Arreglo:** el monitoring (Prometheus, Alertmanager, Grafana, kube-state-metrics y el operador)
+  tolera sin límite la pérdida de contacto con su nodo (`tolerations` de `unreachable` y
+  `not-ready` en [`apps/monitoring.yaml`](../apps/monitoring.yaml)). Lo comprueba el CI
+  (`tests/monitoring`). Pendiente: repetir el experimento para verlo.
+- **Pendiente menor:** `KubeAggregatedAPIDown` llegó sin traducir (🤖) al volver la Pi en el
+  experimento 5.
 
