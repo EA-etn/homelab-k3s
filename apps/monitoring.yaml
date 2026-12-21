@@ -186,12 +186,21 @@ spec:
             prometheus: *pagina
             prometheusOperator: *pagina
 
+        # El monitoring solo puede vivir en vps-lab (nodeSelector). Si la Pi (el control plane) deja de
+        # ver a vps-lab, a los 5 min Kubernetes da sus pods por muertos para moverlos... a ningún sitio:
+        # siguen funcionando allí, y al volver la conexión se REINICIAN. En el experimento 6
+        # (docs/chaos.md) eso perdió el ✅ RESUELTO del corte y coló un TargetDown de ruido. Toleran
+        # sin límite la pérdida de contacto: Kubernetes no los expulsa y no se reinician.
         prometheusOperator:
           nodeSelector: {homelab/role: worker}
+          tolerations: &no-expulsar
+            - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute}
+            - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute}
 
         prometheus:
           prometheusSpec:
             nodeSelector: {homelab/role: worker}
+            tolerations: *no-expulsar
             # Recoger los ServiceMonitor/PodMonitor/reglas de cualquier app, no solo de este chart
             serviceMonitorSelectorNilUsesHelmValues: false
             podMonitorSelectorNilUsesHelmValues: false
@@ -213,6 +222,7 @@ spec:
         alertmanager:
           alertmanagerSpec:
             nodeSelector: {homelab/role: worker}
+            tolerations: *no-expulsar
             # DNS del propio nodo, no el del clúster: CoreDNS tiene una sola copia, en la Pi. Al
             # apagarla, Alertmanager no encontraba api.telegram.org ni hc-ping.com y ninguna alerta
             # salía de casa (experimento 4 de docs/chaos.md). Solo necesita nombres de internet.
@@ -359,9 +369,11 @@ spec:
 
         kube-state-metrics:
           nodeSelector: {homelab/role: worker}
+          tolerations: *no-expulsar
 
         grafana:
           nodeSelector: {homelab/role: worker}
+          tolerations: *no-expulsar
           # La contraseña de admin NO está en Git: vive en un Secret creado a mano
           admin:
             existingSecret: grafana-admin
