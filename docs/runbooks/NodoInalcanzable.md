@@ -32,7 +32,7 @@ porque Prometheus vive en vps-lab. Si cae vps-lab, avisa healthchecks.io ([guía
 
 ## ✅ Cómo sé que está arreglado
 
-Llega **✅ RESUELTO** con cuánto duró, y `kubectl get nodes` muestra los dos nodos `Ready`. Si fue un
+Llega **✅ RESUELTO** con cuánto duró (5 minutos después de que vuelva el nodo: así sus consecuencias se resuelven sin mensajes de ruido), y `kubectl get nodes` muestra los dos nodos `Ready`. Si fue un
 corte largo, escribe un postmortem ([ejemplo](../postmortems/2026-12-09-corte-vpn.md)).
 
 <details>

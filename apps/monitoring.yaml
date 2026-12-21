@@ -347,8 +347,11 @@ spec:
               {{ end -}}
               {{ with $p.Annotations.urgencia }}⏱️ <b>¿Urgente?</b> {{ . | html }}
               {{ end -}}
-              {{ with $p.Annotations.accion }}👉 <b>Qué hacer:</b> {{ . | html }}
-              {{ else }}🤖 Alerta estándar de Kubernetes (en inglés)
+              {{ if not $p.Annotations.accion }}🤖 Alerta estándar de Kubernetes (en inglés)
+              {{ else if and (gt $n 1) (not .CommonAnnotations.accion) -}}
+              {{/* Agrupada y cada una con su propio «qué hacer»: el de la primera no vale para las demás */ -}}
+              👉 <b>Qué hacer:</b> cada línea es un componente distinto. Mira si sus pods están Running: kubectl get pods -A | grep -v Running
+              {{ else }}👉 <b>Qué hacer:</b> {{ $p.Annotations.accion | html }}
               {{ end -}}
               {{ with $p.Annotations.runbook_url }}📖 <a href="{{ . }}">Guía rápida</a>{{ end }}
               {{- end }}

@@ -109,6 +109,7 @@ These experiments ran on `v1.0-casa` (Pi + laptop). Repeating the node experimen
 | `docs/tls.md` | HTTPS with my own domain: cert-manager, Let's Encrypt (DNS-01 on Cloudflare) and a `*.lab` wildcard, VPN only (Spanish) |
 | `docs/runbooks/` | One runbook per alert: what it means and what to do (Spanish) |
 | `docs/postmortems/` | Real incidents, blameless: timeline, cause, what worked and the actions (Spanish) |
+| `docs/adr/` | Architecture decisions: what was decided, why and the trade-offs (Spanish) |
 
 ## Getting started
 
