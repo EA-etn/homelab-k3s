@@ -28,7 +28,7 @@ con los términos técnicos en inglés (pod, CrashLoopBackOff, deployment…):
 🟠 AVISO · 🌐 Red
 El nodo devops-lab no responde
 Prometheus no llega ni a su kubelet ni a su node-exporter (10.10.0.2) desde hace 3 minutos…
-🌍 Página web: ✅ Funcionando (1 de 2 copias activas)
+🌍 Página web: ⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)
 ⏱️ ¿Urgente? No: la página sigue con la otra copia. Si llega una alerta 🔴 de la página, entonces sí
 👉 Qué hacer: nada por ahora. Si dura más de 1 hora, mira la caja negra: ssh raspberrypi y journalctl -t netwatch --since today
 📖 Guía rápida
@@ -43,7 +43,7 @@ El nodo devops-lab no responde      ← tachado
 - **Tipo de problema:** 🌍 Página web · 🌐 Red · 🖥️ Servidor · 📦 App · 💾 Disco · 🔒 Certificado ·
   📊 Monitorización. En las alertas propias es la etiqueta `categoria`; en las estándar se deduce del nombre.
 - **🌍 Página web** no es un texto fijo: Prometheus cuenta **en ese momento** cuántas copias de demo-api
-  responden (`✅ Funcionando (1 de 2)`, `❌ Caída (0 de 2)`).
+  responden: `✅ Funcionando (2 de 2)`, `⚠️ Funciona con 1 de 2 copias` (la caída se salta con un reintento, así que puede ir algo más lenta) o `❌ Caída (0 de 2)`.
 - **Alertas estándar de Kubernetes:** las 22 más comunes (TargetDown, KubePodCrashLooping, disco lleno…)
   están traducidas en su origen (`defaultRules.additionalRuleAnnotations` en `apps/monitoring.yaml`).
   Las demás llegan en inglés con la marca 🤖.

@@ -12,6 +12,7 @@ conclusión**.
 | 3 | Un 20 % de errores 5xx | ✅ Alerta crítica del SLO en ~21 minutos, como predice el cálculo |
 | 4a | Apagar el PC (donde vive el monitoring) | ✅ healthchecks.io avisa desde fuera por Telegram y email |
 | 4b | Apagar la Pi (control plane) | ⚠️→✅ La entrada (Traefik) y el DNS (CoreDNS) solo vivían en la Pi: 0 % de peticiones y ninguna alerta. Tras el arreglo, `TargetDown` en 10 min y la app responde en parte |
+| 5 | Apagar la Pi en el clúster híbrido (Cloudflare → vps-lab) | ⚠️→🔜 `504 Gateway time-out` en Cloudflare: Traefik esperaba 30 s a la copia muerta. Arreglo: rendirse en 2 s y reintentar en la otra copia (repetición pendiente) |
 
 **Incidentes reales** (no provocados), con su postmortem:
 
@@ -121,7 +122,7 @@ conclusión**.
 - **Límites conocidos** (con un solo control plane, no tienen arreglo barato):
   - Mientras la Pi está apagada, nadie quita su pod de demo-api de la lista de destinos (lo haría el
     control plane). Traefik seguirá enviándole parte de las peticiones: se espera que **falle una
-    parte, no todas**.
+    parte, no todas**. *(Sí tenía un arreglo barato: reintentar en la otra copia. Ver el experimento 5.)*
   - `demo-api.home.arpa` apunta a la IP de la Pi en `/etc/hosts`. Con la Pi apagada se entra por la IP
     del PC. En una empresa: 3 nodos de control plane y una IP virtual (kube-vip, MetalLB) que salta al
     nodo vivo.
@@ -134,3 +135,44 @@ conclusión**.
   - Esta vez no hizo falta el dead man's switch: las alertas salieron por el camino normal.
 - **Resultado final:** ✅ las alertas sobreviven a la caída de la Pi. La app sobrevive **en parte**;
   el resto es el límite de tener un solo control plane.
+
+## 5 · Apagar la Pi en el clúster híbrido
+
+Primer experimento de la etapa 2: el 4b, repetido en el clúster de ahora (la Pi en casa y vps-lab en
+Ashburn), con la página pública entrando por Cloudflare.
+
+- **Estado estable:** demolab responde por Cloudflare. Una copia de demo-api y otra de Traefik en
+  cada nodo; Prometheus y Alertmanager en vps-lab.
+- **Hipótesis:** la Pi es el control plane. Al apagarla, demolab sigue respondiendo con la copia de
+  vps-lab, y llega 🌐 `NodoInalcanzable` a Telegram, en silencio.
+- **Fallo:** apagar la Pi (20 de diciembre, ~21:00).
+- **Observación:**
+  - Cloudflare mostraba **`504 Gateway time-out`** (*Host Error*). A veces la página cargaba, pero
+    tras un buen rato, y volver atrás también tardaba.
+  - El 504 lo devolvía **Traefik**: Cloudflare sí llegaba a vps-lab (si no, habría dado 521 o 522).
+- **Causa:** el límite conocido del experimento 4b. Sin control plane, nadie quita el pod de la Pi de
+  la lista de destinos de demo-api. Traefik reparte las peticiones entre las dos copias; las que tocan
+  la de la Pi intentan conectar con un pod que ya no existe y **esperan 30 segundos** (el límite por
+  defecto de Traefik) antes de dar 504. La página pide muchos archivos (HTML, estilos, JavaScript,
+  fuentes, logos): basta con que uno caiga en la copia muerta para que se vea rota o tarde.
+- **Resultado:** ❌ refutada. La copia de vps-lab estaba sana, pero la mitad de las peticiones no
+  llegaban a ella.
+- **Hallazgos:**
+  - **«Hay una copia sana» no es lo mismo que «la página funciona»:** también importa a cuál envía
+    Traefik cada petición. La línea 🌍 de las alertas decía «✅ Funcionando (1 de 2 copias)», y
+    engañaba.
+  - El 4b lo dio por «límite sin arreglo barato». Sí lo tenía: el problema no era quitar la copia
+    muerta de la lista, sino **no esperarla**.
+- **Arreglo:**
+  - **Traefik se rinde en 2 s** al conectar con un pod (`dialTimeout`, en
+    [`platform/traefik/helmchartconfig.yaml`](../platform/traefik/helmchartconfig.yaml)) en lugar
+    de 30. Dentro del clúster una conexión tarda milisegundos, y por la VPN hasta la Pi unos 300 ms.
+  - **Middleware `reintentar`** en las dos entradas de demo-api (demolab y la VPN): si una copia no
+    acepta la conexión, la petición pasa a la otra
+    ([`platform/demo-api-public/middlewares.yaml`](../platform/demo-api-public/middlewares.yaml)).
+    Solo reintenta errores de red: si la app contesta, aunque sea un 500, no se repite.
+  - **La línea 🌍 de las alertas** dice ahora «⚠️ Funciona con 1 de 2 copias (puede ir algo más
+    lenta)» cuando falta una.
+- **Repetición con el arreglo:** pendiente. Se espera que demolab responda siempre, con hasta 2 s de
+  más en las peticiones que tocaban la copia de la Pi.
+

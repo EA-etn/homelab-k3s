@@ -5,7 +5,7 @@
     "severity": "warning"
   },
   "CommonAnnotations": {
-    "pagina": "✅ Funcionando (1 de 2 copias activas)",
+    "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
     "urgencia": "No: solo faltan métricas, la página no se ve afectada",
     "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
   },
@@ -21,7 +21,7 @@
       "Annotations": {
         "summary": "Prometheus no puede leer las métricas de cert-manager",
         "description": "100 % de los objetivos de cert-manager en cert-manager no responden.",
-        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
         "urgencia": "No: solo faltan métricas, la página no se ve afectada",
         "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
@@ -38,7 +38,7 @@
       "Annotations": {
         "summary": "Prometheus no puede leer las métricas de coredns",
         "description": "100 % de los objetivos de coredns en kube-system no responden.",
-        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
         "urgencia": "No: solo faltan métricas, la página no se ve afectada",
         "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
@@ -55,7 +55,7 @@
       "Annotations": {
         "summary": "Prometheus no puede leer las métricas de demo-api",
         "description": "50 % de los objetivos de demo-api en demo-api no responden.",
-        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
         "urgencia": "No: solo faltan métricas, la página no se ve afectada",
         "accion": "mira si su pod está Running: kubectl -n <namespace> get pods",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/general/targetdown"
