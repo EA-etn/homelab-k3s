@@ -172,7 +172,7 @@ spec:
           # copias de demo-api responden). Se escribe una vez (&pagina) y se reutiliza en cada grupo.
           additionalRuleGroupAnnotations:
             alertmanager: &pagina
-              pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
+              pagina: '{{ $a := 0.0 }}{{ $t := 0.0 }}{{ with query `count(up{namespace="demo-api"} == 1)` }}{{ $a = . | first | value }}{{ end }}{{ with query `count(up{namespace="demo-api"})` }}{{ $t = . | first | value }}{{ end }}{{ if eq $t 0.0 }}❓ Sin datos{{ else if eq $a 0.0 }}❌ Caída (0 de {{ $t }} copias activas){{ else if lt $a $t }}⚠️ Funciona con {{ $a }} de {{ $t }} copias (puede ir algo más lenta){{ else }}✅ Funcionando ({{ $a }} de {{ $t }} copias activas){{ end }}'
             configReloaders: *pagina
             general: *pagina
             kubeApiserverSlos: *pagina

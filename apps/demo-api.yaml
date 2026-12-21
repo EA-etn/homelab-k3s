@@ -23,7 +23,7 @@ spec:
       valuesObject:
         ingress:
           annotations:
-            traefik.ingress.kubernetes.io/router.middlewares: demo-api-solo-vpn@kubernetescrd
+            traefik.ingress.kubernetes.io/router.middlewares: demo-api-solo-vpn@kubernetescrd,demo-api-reintentar@kubernetescrd
   destination:
     server: https://kubernetes.default.svc
     namespace: demo-api

@@ -34,7 +34,7 @@ metadata:
   name: demolab
   namespace: demo-api
   annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: demo-api-solo-cloudflare@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: demo-api-solo-cloudflare@kubernetescrd,demo-api-reintentar@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

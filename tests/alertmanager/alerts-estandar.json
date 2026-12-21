@@ -8,7 +8,7 @@
   "CommonAnnotations": {
     "summary": "Prometheus is failing rule evaluations.",
     "description": "Prometheus monitoring/prometheus-0 has failed to evaluate 3 rules in the last 5m.",
-    "pagina": "✅ Funcionando (1 de 2 copias activas)",
+    "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
     "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/prometheus/prometheusrulefailures"
   },
   "Alerts": [
@@ -22,7 +22,7 @@
       "Annotations": {
         "summary": "Prometheus is failing rule evaluations.",
         "description": "Prometheus monitoring/prometheus-0 has failed to evaluate 3 rules in the last 5m.",
-        "pagina": "✅ Funcionando (1 de 2 copias activas)",
+        "pagina": "⚠️ Funciona con 1 de 2 copias (puede ir algo más lenta)",
         "runbook_url": "https://runbooks.prometheus-operator.dev/runbooks/prometheus/prometheusrulefailures"
       }
     }

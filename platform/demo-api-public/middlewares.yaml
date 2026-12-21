@@ -39,3 +39,16 @@ spec:
     sourceRange:
       - 10.10.0.0/24   # VPN WireGuard (docs/wireguard.md)
       - 10.9.8.0/24    # red de casa
+---
+# reintentar: si una copia de demo-api no acepta la conexión (en 2 s, dialTimeout de Traefik), la
+# petición pasa a la otra en vez de fallar. Solo reintenta errores de red: si la app contesta, aunque
+# sea un 500, no se repite. Experimento 5 de docs/chaos.md: con la Pi apagada, Cloudflare daba 504.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: reintentar
+  namespace: demo-api
+spec:
+  retry:
+    attempts: 3
+    initialInterval: 100ms

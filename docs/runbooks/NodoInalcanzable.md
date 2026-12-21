@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| 🌍 ¿La página está caída? | **Normalmente no**: la otra copia, en vps-lab, sigue atendiendo. El mensaje lo comprueba en el momento |
+| 🌍 ¿La página está caída? | **No**: la otra copia, en vps-lab, sigue atendiendo. Puede ir algo más lenta: las visitas que iban a la copia caída se reintentan en la buena (hasta 2 s más) |
 | ⏱️ ¿Tengo que actuar ya? | **No.** Solo si además llega una alerta 🔴 de la página |
 | 🔁 ¿Se arregla sola? | **Casi siempre**: el 9 de diciembre, un corte de red de 2 h 18 min se resolvió solo ([postmortem](../postmortems/2026-12-09-corte-vpn.md)) |
 
