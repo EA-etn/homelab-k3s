@@ -173,6 +173,8 @@ Ashburn), con la página pública entrando por Cloudflare.
     Solo reintenta errores de red: si la app contesta, aunque sea un 500, no se repite.
   - **La línea 🌍 de las alertas** dice ahora «⚠️ Funciona con 1 de 2 copias (puede ir algo más
     lenta)» cuando falta una.
+- **Decisión:** ¿mover el control plane a la nube? Se queda en la Pi, de momento
+  ([ADR 0001](adr/0001-control-plane-en-la-pi.md)).
 - **Repetición con el arreglo:** pendiente. Se espera que demolab responda siempre, con hasta 2 s de
   más en las peticiones que tocaban la copia de la Pi.
 

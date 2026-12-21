@@ -109,6 +109,7 @@ Estos experimentos se hicieron sobre `v1.0-casa` (Pi + portátil). Lo siguiente 
 | `docs/tls.md` | HTTPS con dominio propio: cert-manager, Let's Encrypt (DNS-01 en Cloudflare) y un comodín `*.lab`, solo por la VPN |
 | `docs/runbooks/` | Un runbook por alerta: qué significa y qué hacer |
 | `docs/postmortems/` | Incidentes reales, sin culpables: cronología, causa, qué funcionó y las acciones |
+| `docs/adr/` | Decisiones de arquitectura: qué se decidió, por qué y qué se aceptó a cambio |
 
 ## Puesta en marcha
 
